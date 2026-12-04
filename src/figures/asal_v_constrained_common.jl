@@ -82,6 +82,13 @@ pred_prof_eve(x, a, b, V; k_limit_scale=nothing) =
     get_v_css_maxwell_split.(x_rel(x), mod(t_epoch_profile, b / V), b, V, a, tau_R_from_a(a)) .* 1000 .* yr .+
     V * yr * 1000 / 2
 
+# Diffusion RSS (Foulger et al. 1992 summed over past intrusions; viscous.jl), same conventions:
+# displacement since the last intrusion, velocity shifted by V/2 into the Somalia frame.
+# The first argument is kappa (m^2/s) in place of a.
+pred_ts_dif(t, kappa, b, V) = 2 .* diff_foulger_rss_scalar.(x0_m, 0.0, mod.(t, b / V), b, kappa, V) .* 1000
+pred_prof_dif(x, kappa, b, V) =
+    get_v_foulger_rss.(x_rel(x), mod(t_epoch_profile, b / V), kappa, b, V) .* 1000 .* yr .+ V * yr * 1000 / 2
+
 tref(f, t) = f(t) .- f([t_ref_s])[1]
 
 # Unpenalized joint chi^2 (used directly by the landscapes, which mask the

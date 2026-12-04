@@ -44,7 +44,9 @@ function get_v_relax(x, tau, b, a, tau_R)
 end
 
 # ── Limits tau -> 0+ (right after an intrusion) ──────────────────────────────
-# Used for the first row of the EVE contour figures (Figs. 7 and 8): at very
+# Were used for the first row of the former EVE contour scripts (halfspace_*_maxwell_contour.jl,
+# deleted 2026-11-10). The paper's Figs. 7-8 now come from halfspace_maxwell_kform.jl, which
+# evaluates t = 1e-4 tau_R directly and does not use these limits; kept for reference. At very
 # small tau the exponential factor exp(-alpha tau) barely decays with k, the
 # adaptive k cutoff becomes huge, and get_v_relax / get_v_css_maxwell_closed
 # cost seconds per call (e.g. ~7 s per interior-kernel evaluation at
@@ -198,6 +200,73 @@ function get_v_css_maxwell_split(x, tau, b, v_plate, a, tau_R)
     end
     val = _segmented_quadgk(remainder, 1e4 / (a * tau_R), x)
     return sign(x) * b * G_inf / (2 * tau_R) + (b * a / pi) * val
+end
+
+# STEP counterparts of the split RSS forms above: the large-k limit is subtracted and
+# integrated with the Dirichlet integral, so the cost does not grow as tau -> 0.
+function get_v_relax_split(x, tau, b, a, tau_R)
+    x == 0 && return 0.0
+    l = a * tau_R
+    G_inf = exp(-tau / tau_R)
+    remainder(k) = sin(k * x) * (exp(-_alpha_css_maxwell(k, a, tau_R) * tau) / (1 + l * k) - G_inf / (l * k))
+    val = _segmented_quadgk(remainder, 1e4 / l, x)
+    return sign(x) * b * G_inf / (2 * tau_R) + (b * a / pi) * val
+end
+
+function get_u_relax_split(x, tau, b, a, tau_R)
+    x == 0 && return 0.0
+    G_inf = exp(-tau / tau_R)
+    remainder(k) = sin(k * x) / k * (G_inf - exp(-_alpha_css_maxwell(k, a, tau_R) * tau))
+    val = _segmented_quadgk(remainder, 1e4 / (a * tau_R), x)
+    return sign(x) * (b / 2) * (1 - G_inf) + (b / pi) * val
+end
+
+# ── Interior velocity, incompressible half-space, as a single k-integral ─────
+# Same field as the theta convolution of src/halfspace.jl with the integrals exchanged: each
+# wavenumber carries (1 - kz) e^{-kz} in v_x and kz e^{-kz} in v_z. e^{-kz} cuts the integral at
+# k ~ 50/z whatever tau is, so z > 0 is required (at z = 0 use the surface forms). Derivation:
+# vault note "Half-space velocity - viscous, Maxwell and compressible", eq. (2.8).
+function _interior_kintegral(f, x, z, l)
+    k_max = 50.0 / z
+    ax = abs(x)
+    n = ax > 0 ? min(floor(Int, k_max * ax / pi), 4000) : 0
+    val, k0 = 0.0, 0.0
+    for i in 1:n
+        k1 = i * pi / ax
+        val += quadgk(f, k0, k1; rtol = 1e-8, atol = 1e-11 / l)[1]
+        k0 = k1
+    end
+    return val + quadgk(f, k0, k_max; rtol = 1e-8, atol = 1e-11 / l)[1]
+end
+
+function get_vx_relax_interior(x, z, tau, b, a, tau_R)
+    l = a * tau_R
+    f(k) = sin(k * x) * (1 - k * z) * exp(-k * z - _alpha_css_maxwell(k, a, tau_R) * tau) / (1 + l * k)
+    return (b * a / pi) * _interior_kintegral(f, x, z, l)
+end
+
+function get_vz_relax_interior(x, z, tau, b, a, tau_R)
+    l = a * tau_R
+    f(k) = cos(k * x) * k * z * exp(-k * z - _alpha_css_maxwell(k, a, tau_R) * tau) / (1 + l * k)
+    return -(b * a / pi) * _interior_kintegral(f, x, z, l)
+end
+
+function get_vx_css_maxwell_interior(x, z, tau, b, v_plate, a, tau_R)
+    l, T = a * tau_R, b / v_plate
+    f(k) = begin
+        α = _alpha_css_maxwell(k, a, tau_R)
+        sin(k * x) * (1 - k * z) * exp(-k * z - α * tau) / -expm1(-α * T) / (1 + l * k)
+    end
+    return (b * a / pi) * _interior_kintegral(f, x, z, l)
+end
+
+function get_vz_css_maxwell_interior(x, z, tau, b, v_plate, a, tau_R)
+    l, T = a * tau_R, b / v_plate
+    f(k) = begin
+        α = _alpha_css_maxwell(k, a, tau_R)
+        cos(k * x) * k * z * exp(-k * z - α * tau) / -expm1(-α * T) / (1 + l * k)
+    end
+    return -(b * a / pi) * _interior_kintegral(f, x, z, l)
 end
 
 # ── Differenced displacements (prediction between two epochs) ─────────────────

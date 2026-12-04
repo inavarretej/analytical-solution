@@ -9,6 +9,15 @@
 \graphicspath{{../../}}
 \usepackage{booktabs}
 \usepackage{pdflscape}
+% Cross-references to the Supporting Information (supplementary.tex) use the prefix S-.
+\usepackage{xr-hyper}
+\makeatletter
+\newcommand*{\addFileDependency}[1]{% tells latexmk (and Overleaf) about #1
+  \typeout{(#1)}\@addtofilelist{#1}\IfFileExists{#1}{}{\typeout{No file #1.}}}
+\makeatother
+\newcommand*{\myexternaldocument}[2][]{%
+  \externaldocument[#1]{#2}\addFileDependency{#2.tex}\addFileDependency{#2.aux}}
+\myexternaldocument[S-]{supplementary}
 \usepackage[colorlinks=true, allcolors=blue]{hyperref}
 % gji_extra.sty embeds natbib but omits \citealt — add it here
 \makeatletter
@@ -17,6 +26,7 @@
 \makeatother
 \usepackage{lineno}
 \linenumbers
+\usepackage{xcolor}
 
 \DeclareMathOperator{\sgn}{sgn}
 \newcommand{\RE}{\mathrm{Re}}
@@ -24,11 +34,11 @@
 \newcommand{\infint}{\displaystyle\int_{-\infty}^{+\infty}}
 
 % ====================================================================
-\title[Navarrete \& Olive -- RSS inter-rifting model]
-  {An analytical recurrent-steady-state model for inter-rifting deformation at magmatic rifts}
+\title[Navarrete, Olive \& Calais -- On distributed deformation between rifting events]
+  {On distributed deformation between rifting events}
 
-\author[Navarrete \& Olive]
-  {Iv\'an Navarrete$^1$ \and Jean-Arthur Olive$^1$ \\
+\author[Navarrete, Olive \& Calais]
+  {Iv\'an Navarrete$^1$, Jean-Arthur Olive$^1$, Eric Calais $^1$\\
   $^1$Laboratoire de G\'eologie, \'Ecole Normale Sup\'erieure,
   PSL Research University, Paris, France
   }
@@ -44,38 +54,30 @@
 
 % ====================================================================
 \begin{summary}
-Inter-rifting deformation, the strain that accumulates between discrete
-magmatic episodes, is the least-constrained phase of the rifting cycle. We
-model it as the superposed relaxation of periodic dike intrusions in an
-elastic plate overlying a Newtonian viscous half-space.
-The non-local coupling of the plate to the half-space turns post-diking
-relaxation into a fractional diffusion governed by the half-Laplacian. A
-single characteristic velocity, $a = EH/[2\eta(1-\nu^2)]$, controls this
-diffusion, where $E$,
-$H$ and $\nu$ are the Young's modulus, thickness and Poisson's ratio of the
-plate and $\eta$ is the viscosity of the half-space. Deformation spreads
-from the rift at the constant speed $a$ with a $1/x$ tail. This
-solution is an average of Fickian diffusion profiles over a heavy-tailed
-distribution of diffusion times, of which the Fickian model retains only
-one. Periodic intrusions converge to a recurrent steady state (RSS) with a
-closed form in the Digamma and log-Gamma functions. Over each cycle the
-two flanks separate by exactly one dike opening, so the far field diverges
-at the long-term opening rate without lateral boundary conditions, and the
-deformation half-width $aT$, where $T$ is the recurrence interval, is the
-only length scale. A Maxwell visco-elastic half-space with the shear
-modulus of the plate modifies this response only within about $1.3\,H$ of
-the axis and during the first few relaxation times. We fit post-rifting
-records from Krafla, Iceland, and Asal, Djibouti, deriving $T$ from the
-fitted dike opening and a long-term rift opening rate. At both sites the
-viscous half-space fits better than the visco-elastic one, strongly so at
-Asal ($\Delta\mathrm{AIC} = 70$), whose record starts early in the
-relaxation. For $H = 10$~km and $E = 40$~GPa, the fits imply
-$\eta \approx 4\times10^{18}$~Pa~s at Krafla and
-$2\times10^{19}$~Pa~s at Asal, with an uncertainty dominated by $E$. At
-Krafla, the RSS also fits better than Fickian diffusion ($\chi^2_r = 1.6$
-against 4.9). Irregular recurrence, openings and dike positions spread
-individual velocity profiles around the RSS with little bias in their
-median.
+Inter-rifting deformation, which accumulates between magmatic episodes,
+is the least-constrained phase of the rifting cycle. We model it as the
+superposed relaxation of periodic dike intrusions in an elastic plate over
+a Newtonian viscous half-space. Non-local coupling to the half-space makes
+relaxation a fractional diffusion controlled by a single velocity,
+$a = EH/[2\eta(1-\nu^2)]$, where $E$, $H$ and $\nu$ are the Young's
+modulus, thickness and Poisson's ratio of the plate and $\eta$ the
+half-space viscosity. The velocity peak of each intrusion migrates at the
+constant speed $a$, ahead of a $1/x$ tail that Fickian diffusion lacks.
+Periodic intrusions converge to a closed-form recurrent steady state (RSS)
+whose flanks separate by one dike opening per cycle, so the far field
+diverges at the long-term opening rate without lateral boundary
+conditions. Its only length scale is $aT$, with $T$ the recurrence
+interval. A Maxwell half-space sharing the shear modulus of the plate
+alters this response only within $1.3\,H$ of the axis and for a few
+relaxation times. We fit post-rifting records from Krafla, Iceland, and
+Asal, Djibouti, deriving $T$ from the fitted dike opening and long-term
+opening rate. The viscous half-space fits better at both sites, more
+clearly at Asal ($\Delta\mathrm{AIC} = 70$; 9 with rescaled errors),
+whose record starts early in the relaxation. For $H = 10$~km and $E = 40$~GPa, the fits imply
+$\eta \approx 4\times10^{18}$~Pa~s at Krafla and $2\times10^{19}$~Pa~s at
+Asal, with uncertainties dominated by $E$. At Krafla, the RSS also
+outperforms Fickian diffusion summed over the same intrusions
+($\chi^2_r = 1.6$ against 2.8).
 \end{summary}
 
 \begin{keywords}
@@ -87,127 +89,165 @@ tectonics: extensional; Satellite geodesy; Africa; Iceland
 \section{Introduction}
 \label{sec:intro}
 
-The build-up of extensional strain between discrete rifting events is the
-least-constrained phase of the rifting cycle at divergent plate boundaries.
-Continental rifting drives the transition from stable lithosphere to
-oceanic spreading through rifting cycles that span a broad range of
-spatial and temporal scales \citep{corti2009continental,ebinger2013rifting}.
-These cycles alternate between discrete rifting events and the
-inter-rifting periods that separate them. Each event comprises two phases: elastic strain release
-through dike emplacement and normal faulting
-\citep{grandin2011seismicity,maccaferri2016time}, followed by post-diking
-visco-elastic relaxation that decays on timescales of years to decades
-\citep{foulger1992post,nooner2009post}. Secular plate divergence, set by
-large-scale mantle dynamics \citep{saria2014present,stamps2021redefining},
-persists throughout the cycle. It dominates strain accumulation during
-inter-rifting periods and is superposed on the rapid deformation of
-rifting events. Geodetic campaigns in Iceland
-\citep{heki1993plate,hofton1995horizontal} and the Afar
-\citep{vigny2007twenty,nooner2009post,grandin2011seismicity} have
-documented the two event phases in detail.
+Continental rifting proceeds through cycles of discrete magmatic
+episodes separated by inter-rifting periods
+\citep{corti2009continental,ebinger2013rifting}. Geodetic velocities
+measured across a magmatic rift combine three signals. Far from the rift,
+rigid plates diverge at a finite rate at all times, and the velocity
+changes smoothly between them across the rift.
+After each rifting episode, visco-elastic relaxation of the lithosphere
+adds a transient that decays over years to decades
+\citep{foulger1992post,nooner2009post}. Local sources, such as the
+inflation and deflation of shallow magma reservoirs, add short-wavelength
+deformation around volcanic centres. \citet{ali2014geodetic} separated
+these three contributions in InSAR data from the Krafla rift, Iceland,
+between 1993 and 2008, and found that both post-rifting relaxation and
+steady plate divergence are needed to explain the observations.
 
-Models of the inter-rifting phase conventionally borrow kinematic
-frameworks developed for the interseismic earthquake cycle. The standard
-approach adapts the backslip model of \citet{savage1978asthenosphere}: a
-normal fault bounding the rift is locked from the surface to a depth $H$
-and slips continuously at the plate rate below it. The elastic strain that
-accumulates on the locked segment then reproduces the observed near-field
-velocity gradient. Alternative formulations represent the diking
-rift as a tensile dislocation in an elastic half-space that opens
-continuously at a depth-dependent rate \citep{lafemina2005geodetic,konca2018slip},
-or prescribe a basal shear traction at the base of the plate to mimic
-far-field plate forcing \citep{ali2014geodetic}. These models
-all ignore the rheological
-transition at the brittle--ductile boundary of magmatic rifts, where high
-heat flow and partial melt weaken the lower crust and uppermost mantle
-\citep{prodehl1997east,plasman2017lithospheric}. Geodetic and seismic
-constraints place this transition at 5--15~km depth in Iceland and the
-Afar \citep{stevens2021tectonic,weinstein2017fault}. There, the inferred
-asthenospheric viscosity ($\eta\approx1$--$5\times10^{18}$~Pa~s) implies
-Maxwell relaxation times of a few years \citep{hofton1996post,nooner2009post},
-far shorter than the inter-rifting interval and incompatible with the
-purely elastic response assumed by backslip models. A continuously opening
-dislocation is also inconsistent with observations, because
-dike intrusions are finite, discrete events, and the geodetic record shows
-that each episode is followed by a localised transient decaying within a
-few years \citep{foulger1992post,reiss2022shallow}.
+The post-rifting transient can dominate the velocity field for more
+than a decade after an episode. At Krafla, GPS surveys in 1987 and 1992
+sample the period 12--17 years after the onset of the 1975--1984 rifting
+episode \citep{hofton1996post}. Dividing their displacements by the
+five-year survey interval gives separation rates of about 45~mm~yr$^{-1}$
+between stations 15~km east and 17~km west of the rift, and about
+32~mm~yr$^{-1}$ between stations about 95~km on either side
+(Fig.~\ref{fig:krafla_velocity}b). Both rates
+exceed the full spreading rate of 18~mm~yr$^{-1}$ given by the NUVEL-1A
+plate motion model \citep{demets1994effect}. In the Afar, velocities after
+the 2005 Dabbahu dike intrusion reached 55~mm~yr$^{-1}$ near the rift and
+36~mm~yr$^{-1}$ 60~km from it, against a secular divergence of
+17~mm~yr$^{-1}$ \citep{nooner2009post}. Inter-rifting velocities therefore
+record a transient superposed on plate divergence, and neither signal
+alone explains them.
 
-Analytical and numerical models of the post-diking transient itself meet
-a related obstacle. Analytical approaches, exemplified by the diffusion model
-of \citet{foulger1992post}, reproduce the broad deformation pattern after
-individual intrusions, but they require an a priori viscous layer
-thickness, and their solutions return to a constant level far from the
-rift (Fig.~\ref{fig:hofton_diffusion}). The observed profiles already
-capture the transition from post-diking relaxation to steady
-inter-rifting divergence. Twelve to seventeen years after the onset of
-rifting, the displacement field traces a broad, arctangent-like shape
-that extends well beyond the rift, and in the profile of
-\citet{hofton1996post} the two ends of the traverse settle onto distinct
-levels (Fig.~\ref{fig:hofton_diffusion}b).
-In numerical visco-elastic simulations
-\citep{hofton1995horizontal,hofton1996post,nooner2009post}, the lateral
-boundaries of the finite domain must either force the far-field velocity
-to zero or prescribe the divergence rate that the model should predict.
-A zero far-field velocity cannot be reconciled with the steady plate
-divergence observed in global reference frames
-\citep{fernandes2004defining,altamimi2016itrf2014}. Neither class of
-model connects the transient post-diking signal to the secular
-strain rates of global plate motion models
-\citep{kreemer2014geodetic,stamps2018virtual}.
+The post-diking transient has received most of the modelling
+attention. \citet{foulger1992post} described it as stress diffusion in a
+thin elastic layer coupled to a viscous channel of finite thickness above
+a rigid base, so that the displacement of each intrusion spreads as an
+error-function profile. \citet{hofton1995horizontal} replaced the channel
+by a Maxwell visco-elastic half-space beneath the elastic layer, and
+\citet{hofton1996post} applied this model at Krafla, where they estimated a
+viscosity of $1.1\times10^{18}$~Pa~s beneath a 10-km-thick elastic layer.
+Finite-element models of the Dabbahu sequence \citep{nooner2009post} and
+of the Krafla episode \citep{ali2014geodetic} resolve the
+three-dimensional geometry of the intrusions and the layering of the
+lithosphere. These models share one limitation: the far-field plate
+velocity is either absent, because the solution returns to rest away from
+the rift, or imposed, because a lateral boundary of the finite domain
+moves at the plate rate \citep{nooner2009post}. None of them predicts the
+steady divergence from the transient itself.
+
+\citet{hofton1995horizontal} had already identified this gap: their single-event solution cannot
+describe data affected by repeated events, which call for the cyclic
+approach of \citet{savage1978asthenosphere}. \citet{hofton1996post} went
+further and proposed that, if every rifting episode cuts the whole elastic
+layer, far-field plate motion is the summed effect of all past episodes
+and need not be imposed. They removed the modelled effect of the
+historical episodes since 1618 from their data, but did not sum the full
+sequence of intrusions.
+
+How to model the background divergence remains open. Kinematic
+models borrowed from the interseismic earthquake cycle
+\citep{savage1978asthenosphere} represent it as a dislocation in an
+elastic half-space, either a tensile dislocation that opens continuously
+below a locking depth \citep{lafemina2005geodetic,konca2018slip} or
+horizontal detachments that slip at half the plate rate on either side of
+the rift below the brittle layer \citep{ali2014geodetic}. A continuously
+opening source is at odds with the discrete, episodic nature of diking. A
+purely elastic substrate also ignores the shallow brittle--ductile
+transition of magmatic rifts, where high heat flow and partial melt weaken
+the lower crust and uppermost mantle
+\citep{prodehl1997east,plasman2017lithospheric} and place the transition
+at 5--15~km depth \citep{stevens2021tectonic,weinstein2017fault}.
+Numerical cycle models still impose the plate rate.
+\citet{lafemina2005geodetic} coupled an elastic layer to a Maxwell
+half-space driven by strictly periodic dikes, but their model needed
+14--20 cycles to reach a steady state and imposed the plate rate on a
+lateral boundary.
+
+\citet{heki1993plate} took a different route. They summed the
+diffusion solution of \citet{foulger1992post} over an infinite sequence of
+periodic intrusions, and showed that past episodes diffusing away from the
+rift build a zone of episodic motion about 100~km wide that merges into
+steady plate motion. This construction links the transient and the
+background through a single mechanism. It inherits, however, the viscous
+channel of finite thickness above a rigid base, so any viscosity inferred
+from it depends on a channel thickness that the geodetic data do not
+constrain (Section~\ref{sec:foulger_step}). A
+weak channel resting on a strong substrate is also an unlikely strength
+profile beneath a magmatic rift. Modelling the post-rifting GPS
+displacements at Krafla with a layered visco-elastic Earth,
+\citet{pollitz1996viscosity} found a lower crust about ten times more
+viscous ($\sim3\times10^{19}$~Pa~s) than the mantle below it
+($\sim3\times10^{18}$~Pa~s), and every model with a weak lower crust fitted
+the data worse. At Krafla, three-dimensional inversions of InSAR
+data in which viscosity varies freely with depth, down to the base of a
+288-km-deep model, also returned viscosities that decrease with depth, from
+2--5$\times10^{19}$~Pa~s in the lower crust to 5--9$\times10^{18}$~Pa~s
+below 24~km \citep{ali2014geodetic}, with no strong layer beneath the
+weak one.
 
 \begin{figure*}
   \centering
-  \includegraphics[width=\textwidth]{fig/fig_krafla_diffusion_published.png}
-  \caption{Post-rifting displacement profiles across the Krafla rift and the
-    diffusion models published with them, reproduced without refitting.
-    (a) \citet{foulger1992post}, their Figure~2b: displacements of 20
-    stations between 1987 and 1990. (b) \citet{hofton1996post}, their
-    Figure~5: displacements of 17 stations between 1987 and 1992. Error bars
-    are $1\sigma$. Red curves: the best-fit diffusion model of each study,
-    $u(x,t) = (b/2)\,\mathrm{erfc}[x/(2\sqrt{\kappa t})]$, written here in
-    terms of the full dike opening $b$ (both studies report the dike
-    half-width $U_0 = b/2$). Following \citet{foulger1992post}, each
-    profile is modelled as the velocity of this solution at a time $t$
-    after the intrusions, multiplied by the survey interval, with $t = 11$~yr
-    in (a) and $t = 13$~yr in (b), as each study assumes. Published
-    parameters: (a) $b = 2.0$~m ($U_0 = 1.0 \pm 0.1$~m) and
-    $\kappa = 1.1 \pm 0.3$~m$^2$~s$^{-1}$; (b) $b = 2.54$~m
-    ($U_0 = 1.27 \pm 0.14$~m) and $\kappa = 3.11 \pm 0.68$~m$^2$~s$^{-1}$.
-    The zero reference of profile (b) is arbitrary \citep{hofton1996post},
-    so its curve is shifted by the constant 6.7~cm read from their
-    Figure~16, not fitted.}
-  \label{fig:hofton_diffusion}
+  \includegraphics[width=\textwidth]{fig/fig_krafla_velocity_data.png}
+  \caption{Rift-normal GPS velocities across the Krafla rift 12--17 years
+    after the onset of the 1975--1984 rifting episode, computed as the
+    published displacements divided by the survey interval. (a)
+    \citet{foulger1992post}, their Figure~2b: 20 stations, 1987--1990
+    (displacements divided by 3~yr). (b) \citet{hofton1996post}, their
+    Figure~5: 17 stations, 1987--1992 (divided by 5~yr). Error bars are
+    $1\sigma$. The zero of each profile is that of the original study, and
+    is arbitrary in (b). Blue diamond: velocity $V_0$ at the rift axis
+    ($x=0$); in (a) the zero of the original study, $V_0=0$; in (b)
+    linearly interpolated between the two stations that bracket the axis.
+    Blue dashed lines: $V_0 \pm V/2$, the far-field velocities expected
+    for each flank when the plates diverge symmetrically at the full
+    spreading rate $V = 18$~mm~yr$^{-1}$ from NUVEL-1A
+    \citep{demets1994effect}, with the band between them shaded blue.
+    Orange dotted lines: minimum and maximum observed velocity; the
+    zones between these lines and the blue band are shaded orange.
+    The stations 9--21~km east of the rift in (a), and every station east
+    of the rift in (b), move away from the western far field faster than
+    the plates diverge.}
+  \label{fig:krafla_velocity}
 \end{figure*}
 
-The theoretical foundations laid for cyclic strike-slip fault deformation
-\citep{nur1974postseismic,savage1978asthenosphere,spence1979magma,cohen1984crustal}
-motivate the view we adopt here. We treat inter-rifting deformation as the
-superposition of visco-elastic responses to an infinite history of
-discrete dike intrusions. The steadiness of inter-rifting velocities then
-results from the time-averaging of decaying transients, and requires no
-continuously creeping source.
+We combine the infinite-sum construction of \citet{heki1993plate}
+with a viscous half-space beneath the elastic plate, the geometry of the
+earthquake-cycle model of \citet{hetland2005postseismic} in its viscous
+limit. This combination carries out the sum proposed by
+\citet{hofton1996post} and gives the inter-rifting velocity field in
+closed form. In this elastic--viscous (EV) model, dike intrusions recur
+periodically at interval $T$ and each open the rift by $b$, the dike
+opening. As in cyclic models of strike-slip faults
+\citep{nur1974postseismic,savage1978asthenosphere,spence1979magma,cohen1984crustal},
+the steadiness of inter-rifting velocities results from the time-averaging
+of decaying transients and requires no continuously creeping source. After
+many intrusions, the system reaches a Recurrent Steady State (RSS) whose
+two flanks diverge at the long-term opening rate $b/T$ without any lateral
+boundary condition. A single characteristic velocity,
+$a = EH/[2\eta(1-\nu^2)]$, which involves no channel thickness, controls
+the relaxation. The governing integro-differential equation reduces, after
+a Fourier transform, to a fractional diffusion equation
+\citep{metzler2000random,samko1993integration}, and the RSS has a closed
+form in the Digamma and log-Gamma functions. Its half-width $aT$ relates
+the viscosity of the half-space to the elastic plate, the recurrence
+interval and the observed width of the deforming zone. We then extend the
+model to a Maxwell visco-elastic half-space, the elastic--visco-elastic
+(EVE) model, via the correspondence principle
+\citep{hetland2005postseismic,barbot2010unified}, which adds the Maxwell
+timescale $\tau_R = \eta/\mu_m$.
 
-We develop an analytical model, the elastic--viscous (EV) model, for an
-elastic plate overlying a viscous half-space \citep{hetland2006thesis} in
-which dike intrusions recur periodically at
-interval $T$ and each open the rift by $b$, the dike opening. The governing
-integro-differential equation reduces, after a Fourier transform, to a
-fractional diffusion equation \citep{metzler2000random,samko1993integration} parameterised by a single characteristic velocity
-$a = EH/[2\eta(1-\nu^2)]$. In the limit of many repeated intrusions, the
-system reaches a Recurrent Steady State (RSS) with a closed form in the
-Digamma and log-Gamma functions, whose two flanks diverge far from the
-rift at the long-term opening rate. We then extend the model to a
-Maxwell visco-elastic half-space, the elastic--visco-elastic (EVE) model,
-via the correspondence principle \citep{hetland2005postseismic,barbot2010unified}, recovering two physically distinct relaxation regimes separated by
-the Maxwell timescale $\tau_R = \eta/\mu_m$. We apply both models to two
-geodetic datasets. At the Krafla rift, Iceland, horizontal displacement
-profiles were recorded 12--17 years after the onset of the 1975--1984
-rifting sequence \citep{foulger1992post,hofton1996post}. At the Asal
-rift, Djibouti, a 25-year baseline time series is complemented by a
-rift-perpendicular velocity profile \citep{vigny2007twenty}. We use these records to
-constrain the viscosity of the half-space at both sites and to identify when
-a geodetic record can distinguish a viscous from a visco-elastic
-half-space.
+We apply both models to two geodetic datasets. At the Krafla rift,
+Iceland, horizontal displacement profiles were recorded 12--17 years after
+the onset of the 1975--1984 rifting sequence
+\citep{foulger1992post,hofton1996post}. At the Asal rift, Djibouti, a
+25-year baseline time series is complemented by a rift-perpendicular
+velocity profile \citep{vigny2007twenty}. We use these records to
+constrain the viscosity of the half-space at both sites without assuming a
+channel, to compare the EV RSS with diffusion summed over the same
+recurrent intrusions, and to identify when a geodetic record can distinguish a viscous
+from a visco-elastic half-space.
 
 % ====================================================================
 \section{Elastic--viscous (EV) model}
@@ -216,10 +256,14 @@ half-space.
 \subsection{Physical setup and governing equations}
 \label{sec:setup}
 
-The model represents the lithosphere as a coupled mechanical system: a thin elastic plate of thickness $H$, which represents the brittle upper
-crust, overlying a Newtonian viscous half-space of viscosity $\eta$, which
+When a dike opens, it pushes the two flanks of the elastic plate apart and
+compresses the plate on either side; the plate relaxes this stress by
+dragging the viscous half-space beneath it, which spreads the deformation
+away from the rift. The model represents the lithosphere as a coupled
+mechanical system: a thin elastic plate of thickness $H$, which represents the brittle upper
+crust, overlying an incompressible Newtonian viscous half-space of viscosity $\eta$, which
 represents the ductile lower crust and uppermost mantle
-\citep[e.g.,][]{hetland2005postseismic,hetland2006thesis}. The horizontal 
+\citep[e.g.,][]{hetland2005postseismic}. The horizontal
 coordinate $x$ is perpendicular to the rift axis; the vertical coordinate $z$ is oriented downward, with the free surface at $z = 0$ 
 and the base of the plate at $z = H$. We consider only the horizontal component of surface displacement; the vertical (uplift) field, although
 part of the geodetic record \citep{hofton1996post,nooner2009post}, lies outside the scope of this model. Under plane-strain conditions with negligible 
@@ -250,7 +294,7 @@ at \emph{all} other points through the non-local Stokes kernel
   \frac{\partial u}{\partial t}(x',t)\,dx',
 \label{eq:stokes}
 \end{equation}
-interpreted as Hadamard finite part. This non-local coupling reflects the
+interpreted as a Hadamard finite-part integral. This non-local coupling reflects the
 long-range character of viscous flow in the half-space: the traction
 induced at $x$ by a velocity perturbation at $x'$ decays only as
 $(x-x')^{-2}$.
@@ -276,11 +320,12 @@ intrusion site itself remains exactly $b$ at all times.
   \centering
   \includegraphics[width=\columnwidth]{fig/EsquemaModelo.png}
   \caption{Model geometry.  The elastic plate (thickness $H$,
-    Young's modulus $E$, Poisson's ratio $\nu$) overlies either a Newtonian
-    viscous half-space (viscosity $\eta$) or, in its visco-elastic
-    extension (Section~\ref{sec:maxwell_model}), a Maxwell half-space of
-    the same viscosity $\eta$ that additionally shares the plate's elastic
-    moduli $E,\nu$ -- the EV and EVE models, respectively.  Dike intrusions open the rift by
+    Young's modulus $E$, Poisson's ratio $\nu$) overlies either an
+    incompressible Newtonian viscous half-space (viscosity $\eta$) or, in its
+    visco-elastic extension (Section~\ref{sec:maxwell_model}), an
+    incompressible Maxwell half-space of the same viscosity $\eta$ that
+    additionally shares the plate's shear modulus (the EV and EVE models,
+    respectively).  Dike intrusions open the rift by
     $b$ at intervals $T$; the horizontal surface displacement $u(x,t)$ is
     positive in the $+x$ direction.  The parameter
     $a = EH/[2\eta(1-\nu^2)]$ sets the characteristic velocity that couples
@@ -329,7 +374,7 @@ The parameter $a$ combines the elastic and viscous properties of the system:
 large $a$ (stiff plate, low viscosity) implies rapid redistribution of
 post-diking strain over broad spatial scales; small $a$ implies slow, locally
 confined relaxation. In physical space, the operator $|k|$ corresponds to the
-fractional half-Laplacian $(-\Delta)^{1/2}$, so (\ref{eq:fourier}) is
+fractional half-Laplacian $(-\Delta)^{1/2}$, so eq.~(\ref{eq:fourier}) is
 equivalently written as the fractional diffusion equation
 \citep{metzler2000random,samko1993integration,samko1993fractional}
 \begin{equation}
@@ -337,7 +382,7 @@ equivalently written as the fractional diffusion equation
 \label{eq:fractional}
 \end{equation}
 
-The solution of (\ref{eq:fourier}) for arbitrary initial data is:
+The solution of eq.~(\ref{eq:fourier}) for arbitrary initial data is:
 \begin{equation}
 \hat{u}(k,t) = \hat{u}(k,0)\,e^{-a|k|t}.
 \label{eq:fourier_sol}
@@ -363,7 +408,7 @@ u(x,0^+) = b\,\mathcal{H}(-x) = \begin{cases}
 \label{eq:IC}
 \end{equation}
 Its Fourier transform, evaluated in the distributional sense in
-Appendix~\ref{app:step}, is
+the Supporting Information (Section~\ref{S-sec:ev_step_ft}), is
 \begin{equation}
 \hat{u}(k,0) = b\pi\delta(k) + \frac{ib}{k}.
 \label{eq:IC_FT}
@@ -374,8 +419,8 @@ $\delta(k)$ is active only where $e^{-a|k|t}=1$:
 \hat{u}(k,t) = b\pi\delta(k) + \frac{ib}{k}\,e^{-a|k|t}.
 \label{eq:evolved}
 \end{equation}
-The inverse transform of (\ref{eq:evolved}) reduces to a Dirichlet-type
-integral (Appendix~\ref{app:step}). We label quantities of this
+The inverse transform of eq.~(\ref{eq:evolved}) reduces to a Dirichlet-type
+integral (Supporting Information, Section~\ref{S-sec:ev_step_ft}). We label quantities of this
 single-event solution with a STEP subscript, to distinguish them from the
 periodic RSS of Section~\ref{sec:css}. The step
 displacement is
@@ -390,8 +435,9 @@ v_{\text{STEP}}(x,t) = \frac{b a}{\pi}\,\frac{x}{x^2 + a^2t^2}.
 \label{eq:stepv}
 \end{equation}
 Both expressions depend on $x$ and $t$ only through a single combination,
-$x/(at)$: the self-similarity structure of the step response, developed
-in Section~\ref{sec:step_selfsimilar} below.
+$x/(at)$, so the step response is self-similar (Supporting
+Information, Section~\ref{S-sec:step_selfsimilar} and
+Fig.~\ref{S-fig:step_selfsimilar}).
 
 The surface velocity drives a flow throughout the underlying half-space.
 At depth $z$, the horizontal and vertical interior velocity components
@@ -404,7 +450,7 @@ v_z(x,z) &= \frac{2}{\pi}\int_{-\pi/2}^{\pi/2} \sin\theta\cos\theta\, v_s(x-z\ta
 \end{split}
 \label{eq:halfspace_kernel}
 \end{equation}
-with $v_s$ set to the EV step velocity $v_{\text{STEP}}(x,t)$ (\ref{eq:stepv}).
+with $v_s$ set to the EV step velocity $v_{\text{STEP}}(x,t)$ (eq.~\ref{eq:stepv}).
 
 Figure~\ref{fig:viscous_halfspace_step} follows the relaxation of a
 single intrusion over three orders of magnitude in time, at the surface
@@ -423,8 +469,8 @@ the peak arrives. Behind the peak ($|x| \ll at$), the velocity falls
 as $bx/(\pi a t^2)$ and vanishes on the axis itself.
 
 The interior field shows the flow that accompanies this surface pulse.
-Material rises beneath the axis and turns outward beneath the plate,
-beneath the diverging flanks (middle column). Because
+Material rises beneath the axis and turns outward under the diverging
+flanks (middle column). Because
 eq.~(\ref{eq:halfspace_kernel}) is linear
 in the surface velocity, the interior field inherits the self-similarity
 of eq.~(\ref{eq:stepv}): $t$ times the velocity depends only on
@@ -432,7 +478,8 @@ $x/(at)$ and $z/(at)$, so the deforming region deepens at
 the same rate $a$ as it widens. At distances much larger than $at$
 from the intrusion, the flow keeps its early, time-independent pattern,
 which is why the middle column barely changes across the six rows: even
-at $t = 3\tau_R$, $at \approx 4H$ remains small compared with the
+at $t = 3\tau_R$ (the Maxwell time of Section~\ref{sec:maxwell_model}, used
+here only as a time unit), $at \approx 4H$ remains small compared with the
 $30H$ window. Within $at$, the flow has already slowed down. The
 enlarged panels (right column) show this as a low-velocity region that
 opens beneath the axis and grows with $t$. The surface itself moves
@@ -446,7 +493,7 @@ horizontal-only plate of Section~\ref{sec:setup}.
     one per row. The Maxwell time $\tau_R=\eta/\mu_m$
     (Section~\ref{sec:maxwell_model}) serves here only as a time unit, the
     same one used for the EVE counterpart
-    (Fig.~\ref{fig:maxwell_halfspace_step}).
+    (Supporting Information, Fig.~\ref{S-fig:maxwell_halfspace_step}).
     Left column: surface velocity $v_{\text{STEP}}$
     (eq.~\ref{eq:stepv}; solid, left axis, in units of $b/\tau_R$)
     and displacement $u_{\text{STEP}}$ (eq.~\ref{eq:step}; dashed,
@@ -463,70 +510,83 @@ horizontal-only plate of Section~\ref{sec:setup}.
     the rift axis, with the same colour scale. Speeds outside the colour
     bar range $[0.01,\,1]$ are clipped to its end colours.
     All lengths are scaled by the plate thickness $H$. Parameters:
-    $H=10$~km, $E=40$~GPa, $\nu=0.25$, $\eta=5.2\times10^{18}$~Pa\,s,
+    $H=10$~km, $E=40$~GPa, $\nu=0.25$, $\eta=5.2\times10^{18}$~Pa~s,
     giving $a\approx4.1\times10^{-5}$~m~s$^{-1}$ ($\approx1.3$~km~yr$^{-1}$) and $a\tau_R/H=1/(1-\nu)\approx1.33$.}
   \label{fig:viscous_halfspace_step}
 \end{figure*}
 
-\subsection{Self-similarity of the step response}
-\label{sec:step_selfsimilar}
+\subsection{The diffusion model of \citet{foulger1992post}}
+\label{sec:foulger_step}
 
-Both the displacement (\ref{eq:step}) and velocity (\ref{eq:stepv}) of
-Section~\ref{sec:step} depend on $x$ and $t$ only through the
-self-similarity variable $\xi := x/(at)$, which measures distance in units
-of the velocity-peak position $at$. Dividing $u_{\text{STEP}}$ by $b$ and
-$v_{\text{STEP}}$ by $b/t$ collapses both onto universal curves,
-independent of $E$, $H$, $\eta$, or $b$:
+The diffusion model of \citet{foulger1992post} shares the elastic plate
+and the intrusion of the EV model, and differs only in what lies beneath
+the plate. \citet{foulger1992post} placed the plate on a viscous channel of
+thickness $h_c$ and viscosity $\eta$, which rests on a rigid base. When the
+channel is thin compared with the wavelength of the deformation, the flow
+within it is a simple shear between the moving plate and the fixed base,
+and the basal traction depends only on the local plate velocity:
 \begin{equation}
-\frac{u_{\text{STEP}}}{b} = \frac{1}{\pi}\arctan\!\left(\frac{1}{\xi}\right),
-\label{eq:step_dimless}
+\sigma_{xz}^{\text{BOT}} = -\frac{\eta}{h_c}\frac{\partial u}{\partial t}.
+\label{eq:channel_drag}
+\end{equation}
+Substituting (\ref{eq:channel_drag}) and (\ref{eq:hookean}) into
+(\ref{eq:equil}) gives the diffusion equation of \citet{foulger1992post},
+\begin{equation}
+\frac{\partial u}{\partial t} = \kappa\,\frac{\partial^2 u}{\partial x^2},
+\qquad \kappa := \frac{EHh_c}{\eta(1-\nu^2)},
+\label{eq:diffusion}
+\end{equation}
+in which the stress diffusivity $\kappa$ combines the elastic
+properties of the plate with the thickness and viscosity of the channel.
+\citet{foulger1992post} represented an intrusion as a sudden displacement of
+the dike walls by $\pm b/2$ in a plate initially at rest. Counted, like
+$u_{\text{STEP}}$, from the instant after the intrusion, the step
+displacement and velocity of the diffusion model are
+\begin{equation}
+u_{\text{STEP}}^{\text{DIF}}(x,t) = \frac{b}{2}\,\sgn(x)\,
+  \mathrm{erfc}\!\left(\frac{|x|}{2\sqrt{\kappa t}}\right),
+\label{eq:foulger_step}
 \end{equation}
 \begin{equation}
-\frac{t\,v_{\text{STEP}}}{b} = \frac{1}{\pi}\,\frac{\xi}{1+\xi^2}.
-\label{eq:stepv_dimless}
+v_{\text{STEP}}^{\text{DIF}}(x,t) = \frac{b\,x}{4\sqrt{\pi\kappa}\,t^{3/2}}
+  \exp\!\left(-\frac{x^2}{4\kappa t}\right).
+\label{eq:foulger_stepv}
 \end{equation}
 
-Figure~\ref{fig:step_selfsimilar}a plots the displacement collapse
-(\ref{eq:step_dimless}) directly, alongside the Fickian
-\citet{foulger1992post} diffusion model: writing $u_{\text{Foulger}}/b = \tfrac{1}{2}\,\mathrm{erfc}(\xi_F/2)$ in
-terms of its own self-similarity variable $\xi_F := x/\sqrt{\kappa t}$,
-both curves are shown for $\xi>0$ only. This isolates the decay of the
-tails, a power law for EV and a Gaussian for Foulger, without reference
-to any particular parameter.
+The two step responses share their kinematics. Both start from rest
+away from the axis, hold the dike walls at $\pm b/2$, and carry each flank
+to $\pm b/2$ as $t\to\infty$ (eqs~\ref{eq:step} and \ref{eq:foulger_step}).
+They differ only in how the opening spreads away from the axis, and this
+difference comes entirely from the basal drag. The channel drag
+(eq.~\ref{eq:channel_drag}) is local, whereas the Stokes kernel
+(eq.~\ref{eq:stokes}) couples each point of the plate to the whole half-space.
+In Fourier space, eq.~(\ref{eq:diffusion}) damps each mode at the rate
+$\kappa k^2$, against $a|k|$ in the EV model (eq.~\ref{eq:fourier}). The
+two rates coincide for a channel of thickness $h_c = 1/(2|k|)$: the
+half-space acts on each wavelength as a channel whose thickness grows in
+proportion to that wavelength, because the flow driven by a longer
+wavelength reaches deeper.
 
-The same collapse applies to the velocity (\ref{eq:stepv_dimless}).
-Differentiating $u_{\text{Foulger}}/b$ in $t$ gives the Fickian model's
-velocity collapse:
-\begin{equation}
-\frac{t\,v_{\text{Foulger}}}{b} = \frac{\xi_F}{4\sqrt{\pi}}\,
-  e^{-\xi_F^2/4}.
-\label{eq:foulger_v_dimless}
-\end{equation}
-Figure~\ref{fig:step_selfsimilar}b plots (\ref{eq:stepv_dimless}) and
-(\ref{eq:foulger_v_dimless}) together: the EV velocity decays as the power law $\xi^{-1}$,
-a straight line on logarithmic axes, while the Fickian velocity decays as
-the far steeper $\xi_F\,e^{-\xi_F^2/4}$. Because $\xi$ and $\xi_F$ scale
-distance by different lengths, $at$ and $\sqrt{\kappa t}$, the horizontal
-offset between the two curves carries no physical meaning, and only the
-shapes of the tails, a power law and a Gaussian, can be compared.
-\begin{figure}
-  \centering
-  \includegraphics[width=\columnwidth]{fig/fig_step_selfsimilar_raw.png}
-  \caption{Self-similarity collapse of the step response in the EV model
-    and in the Fickian \citet{foulger1992post} model, each plotted against
-    its own self-similarity variable ($\xi = x/(at)$ for EV,
-    $\xi_F = x/\sqrt{\kappa t}$ for Foulger) for $\xi>0$. Both models start
-    from the same opening $b$, so both displacements equal $b/2$ at the
-    rift axis; neither curve is rescaled to a common length.
-    (a)~Displacement $u/b$: EV (\ref{eq:step_dimless}) and Foulger
-    $\tfrac{1}{2}\mathrm{erfc}(\xi_F/2)$.
-    (b)~Velocity $t\,v/b$: EV (\ref{eq:stepv_dimless}) and Foulger
-    (\ref{eq:foulger_v_dimless}).
-    In both panels the dotted guide marks the $\xi^{-1}$ power-law slope
-    the EV curve approaches; the Fickian curves instead decay as a
-    Gaussian.}
-  \label{fig:step_selfsimilar}
-\end{figure}
+This difference in drag produces three contrasts between the models.
+First, the deforming zone of the diffusion model widens as
+$\sqrt{\kappa t}$ and slows down with time, whereas the EV velocity peak
+advances at the constant speed $a$ (Section~\ref{sec:step}). Second, far
+from the axis the diffusion velocity decays as a Gaussian, whereas the EV
+velocity keeps the $1/x$ tail $ba/(\pi x)$; Section~\ref{S-sec:step_selfsimilar}
+of the Supporting Information compares the two step responses in their
+self-similar variables. Third, $\kappa$ depends on the channel thickness
+$h_c$ as well as on $\eta$, so a viscosity inferred from $\kappa$ requires
+an independent estimate of $h_c$, which geodetic profiles do not provide
+\citep{heki1993plate}. The characteristic velocity $a$ involves no such
+length.
+
+The two models differ in their geometric assumptions. The
+diffusion model needs a rigid base at depth $H+h_c$ and, for the local drag
+(eq.~\ref{eq:channel_drag}), a channel thin compared with the deformation
+wavelength; the EV half-space has neither a base nor a thickness. All other
+assumptions are shared: a thin elastic plate in plane strain, a Newtonian
+substrate, horizontal displacement only, and an instantaneous intrusion of
+zero width.
 
 \subsection{Cyclic accumulation and the Recurrent Steady State}
 \label{sec:css}
@@ -537,14 +597,14 @@ Consider a rift that has hosted $N$ dike intrusions at regular intervals
 $T$, the most recent a time $\tau\in[0,T)$ ago. Indexing the intrusions by
 $j=0,1,\dots,N-1$, the number of cycles \emph{before} the most recent one,
 the $j$-th intrusion has age $\tau+jT$. Superposing the step responses
-(\ref{eq:step}), each counted from the instant after its own intrusion,
+(eq.~\ref{eq:step}), each counted from the instant after its own intrusion,
 gives the accumulated displacement:
 \begin{equation}
 u(x,\tau) = \frac{b}{\pi}\sum_{j=0}^{N-1}
   \arctan\!\left(\frac{a(\tau+jT)}{x}\right).
 \label{eq:finite_sum}
 \end{equation}
-Differentiating with respect to $t$, the corresponding velocity field is:
+Differentiating with respect to time, the corresponding velocity field is:
 \begin{equation}
 v(x,\tau) = \frac{b a}{\pi}\sum_{j=0}^{N-1}
   \frac{x}{x^2 + a^2(\tau+jT)^2}.
@@ -556,14 +616,14 @@ v(x,\tau) = \frac{b a}{\pi}\sum_{j=0}^{N-1}
 After many cycles the system enters a periodic state, the rift analogue of the
 cyclic steady state described for the interseismic earthquake cycle \citep{thatcher1984viscoelastic,hetland2006interseismic}.
 The RSS velocity is obtained by extending
-(\ref{eq:finite_sum_v}) to an infinite history by letting $N\to\infty$:
+eq.~(\ref{eq:finite_sum_v}) to an infinite history by letting $N\to\infty$:
 \begin{equation}
 v_{\text{RSS}}(x,\tau) = \frac{b a}{\pi}
   \sum_{j=0}^{\infty}\frac{x}{x^2 + a^2(\tau+jT)^2}.
 \label{eq:css_sum}
 \end{equation}
 This series converges absolutely and sums to a closed form in
-the Digamma function $\psi(z)$ (Appendix~\ref{app:digamma}):
+the Digamma function $\psi(z)$ (Supporting Information, Section~\ref{S-sec:digamma}):
 \begin{equation}
 v_{\text{RSS}}(x,\tau) =
   \frac{b}{\pi T}\,\IM\!\left\{
@@ -571,10 +631,50 @@ v_{\text{RSS}}(x,\tau) =
   \right\}.
 \label{eq:vcss}
 \end{equation}
+Far from the axis, $\psi(z)\sim\ln z$ and the imaginary part tends to
+$\pi/2$, so each flank moves at $b/(2T)$, half the rift opening rate
+$V=b/T$. Normalised by $V$, the velocity depends only on the phase
+$\tau/T$ and on $x/(aT)$, which together form the Digamma argument. We
+call $aT$ the deformation half-width: it sets the spatial scale of the
+deforming zone, and $V$ its amplitude.
+
+The RSS assumes an infinite history of intrusions, and the far field
+depends most on this assumption. The far-field plateau $\pm V/2$ is
+carried by old intrusions, whose single-event velocity peaks have migrated
+to $x \approx a(\tau+jT)$, so a station at distance $|x|$ records the RSS
+only if the rift has hosted intrusions for much longer than $|x|/a$. Near
+the axis, by contrast, the most recent intrusions dominate and a few of
+them reproduce the RSS. Truncating the sum (eq.~\ref{eq:finite_sum_v})
+after $N$ intrusions therefore leaves a deficit that grows with distance.
+Approximating the missing terms by an integral, the truncated velocity
+falls short of the RSS by $\approx (V/\pi)\arctan[|x|/(NaT)]$
+(Fig.~\ref{fig:css_behavior}). After ten cycles, the deficit is 6 per cent
+of the far-field velocity $V/2$ at $|x| = aT$ but 50 per cent at
+$|x| = 10\,aT$, and the truncated sum stays within 5 per cent of $V/2$ only
+where $N \gtrsim 13\,|x|/(aT)$. Where this condition fails, as on a newly
+initiated rift segment, the explicit sum (eq.~\ref{eq:finite_sum}) should
+replace the RSS.
+
+\begin{figure}
+  \centering
+  \includegraphics[width=\columnwidth]{fig/fig_css_behavior.png}
+  \caption{Convergence of the EV finite-sum velocity
+    (eq.~\ref{eq:finite_sum_v}) to the RSS (eq.~\ref{eq:vcss}) at phase
+    $\tau/T=0.5$, summed over the $N = 1$, 2, 3, 5, 10, 20 and 50 most
+    recent intrusions (solid curves, labelled by $N$) and over an infinite
+    history, $N\to\infty$ (RSS, dashed). Only the $x>0$ flank is shown; the
+    velocity is antisymmetric in $x$. Velocity is normalised by $b/T$ and
+    distance by $aT$. The deficit of the truncated sum grows with distance,
+    approximately as $(b/\pi T)\arctan[x/(NaT)]$: with $N=20$, the sum lies
+    within 2 per cent of the RSS at $x=0.5\,aT$ but 16 per cent below the
+    far-field plateau $b/(2T)$ (dotted) at $x=5\,aT$, and still 6 per cent
+    below it with $N=50$.}
+  \label{fig:css_behavior}
+\end{figure}
 
 \subsubsection{RSS displacement and far-field conservation}
 
-Integrating (\ref{eq:vcss}) over $\tau$ from the most recent intrusion,
+Integrating eq.~(\ref{eq:vcss}) over $\tau$ from the most recent intrusion,
 and using the antiderivative $d[\ln\Gamma(z)]/dz = \psi(z)$, the RSS
 displacement accumulated since that intrusion is:
 \begin{equation}
@@ -597,8 +697,8 @@ $\IM\{\ln\Gamma(1+iq)-\ln\Gamma(iq)\} = \pi/2$, giving the integral $b/2$.
 Each flank advances by half the dike opening per cycle, so the two flanks
 together separate by $b$, the opening of the dike intruded during that
 cycle. In the model, the relaxation of discrete intrusions thus suffices to
-sustain a steady far-field divergence at the rate measured by global plate
-motion models \citep{saria2014present,stamps2021redefining}, with no
+sustain a steady far-field divergence at the long-term rate $b/T$, the
+rate that global plate motion models measure \citep{saria2014present,stamps2021redefining}, with no
 condition imposed at the lateral boundaries.
 
 Figure~\ref{fig:rss_accumulation} shows how this conservation plays out
@@ -634,8 +734,8 @@ steady velocity, the inter-rifting plate divergence.
 \end{figure}
 
 The interior flow of the RSS follows from the same Poisson-kernel
-extension (\ref{eq:halfspace_kernel}), with $v_s$ now set to the EV RSS
-velocity $v_{\text{RSS}}(x,\tau)$ (\ref{eq:vcss}).
+extension (eq.~\ref{eq:halfspace_kernel}), with $v_s$ now set to the EV RSS
+velocity $v_{\text{RSS}}(x,\tau)$ (eq.~\ref{eq:vcss}).
 Figure~\ref{fig:viscous_halfspace_css} shows it in the same layout as the
 STEP field of Section~\ref{sec:step} (Fig.~\ref{fig:viscous_halfspace_step}),
 for $T = 5\tau_R$ and at six phases spread over one cycle: the surface
@@ -687,53 +787,61 @@ region opens there after each intrusion and grows until the next one
   \label{fig:viscous_halfspace_css}
 \end{figure*}
 
-Equation~(\ref{eq:vcss}) also fixes the scales of the RSS. Normalised by
-the rift opening rate $V=b/T$, the velocity depends only on the phase $\tau/T$
-and on $x/(aT)$, which together form the Digamma argument
-$\tau/T + ix/(aT)$: $aT$, which we call the deformation half-width, sets
-the spatial scale of the deformation zone and $b/T$ its amplitude. Late in the cycle, $aT$
-is the distance over which the velocity rises from zero at the axis to
-the far-field value $\pm V/2$; early in the cycle, the near-axis profile
-is dominated by the most recent intrusion, whose velocity peak sits at
-$x \approx a\tau < aT$ (Fig.~\ref{fig:viscous_halfspace_css}). Because
-$aT \propto EHT/\eta$, a geodetic profile that resolves this scale
+The half-width has a simple meaning over the cycle. Late in the cycle,
+$aT$ is the distance over which the velocity rises from zero at the axis
+to the far-field value $\pm V/2$; early in the cycle, the near-axis
+profile is dominated by the most recent intrusion, whose velocity peak
+sits at $x \approx a\tau < aT$ (Fig.~\ref{fig:viscous_halfspace_css}).
+Because $aT \propto EHT/\eta$, a geodetic profile that resolves this scale
 constrains $EH/\eta$ wherever $T$ can be estimated independently.
 
-The RSS assumes an infinite history of intrusions. Truncating the sum
-(\ref{eq:finite_sum_v}) after $N$ intrusions removes the contribution of
-the older ones; approximating the missing terms by an integral, the
-truncated velocity falls short of the RSS by
-$\approx (V/\pi)\arctan[|x|/(NaT)]$ (Fig.~\ref{fig:css_behavior}).
-After ten cycles, the deficit is 6 per cent of the far-field velocity
-$V/2$ at $|x| = aT$ but 50 per cent at $|x| = 10\,aT$, and the truncated
-sum stays within 5 per cent of $V/2$ only where $N \gtrsim 13\,|x|/(aT)$.
-Physically, the far-field plateau $\pm V/2$ is carried
-by old intrusions, whose single-event velocity peaks have migrated to
-$x \approx a(\tau+jT)$; a station at distance $|x|$ records the RSS only
-if the rift has hosted intrusions for much longer than $|x|/a$. Where this
-condition fails, as on a newly initiated rift segment, the explicit sum
-(\ref{eq:finite_sum}) should replace the RSS.
+\subsubsection{RSS of the diffusion model}
+\label{sec:foulger_rss}
 
-\begin{figure}
-  \centering
-  \includegraphics[width=\columnwidth]{fig/fig_css_behavior.png}
-  \caption{Convergence of the finite-sum velocity
-    (\ref{eq:finite_sum_v}) to the RSS (\ref{eq:vcss}) at phase
-    $\tau/T=0.5$, for $N = 1$, 3, 10 and 100 past intrusions (solid curves)
-    and the RSS (dashed). Velocity is normalised by $b/T$ and distance by
-    $aT$. The deficit of the truncated sum grows with distance,
-    approximately as $(b/\pi T)\arctan[x/(NaT)]$: with $N=10$, the sum
-    matches the RSS near the axis but remains below the far-field plateau
-    $b/(2T)$ (dotted) for $x \gtrsim aT$.}
-  \label{fig:css_behavior}
-\end{figure}
+The same superposition applies to the diffusion model of
+Section~\ref{sec:foulger_step}. \citet{heki1993plate} first wrote its RSS as
+an infinite sum of erfc profiles (their eq.~4). Summing the step velocity
+(eq.~\ref{eq:foulger_stepv}) over past intrusions gives
+\begin{equation}
+v_{\text{RSS}}^{\text{DIF}}(x,\tau) = \frac{b\,x}{4\sqrt{\pi\kappa}}
+  \sum_{j=0}^{\infty}(\tau+jT)^{-3/2}
+  \exp\!\left[-\frac{x^2}{4\kappa(\tau+jT)}\right],
+\label{eq:foulger_rss_sum}
+\end{equation}
+which converges because its terms decay as $j^{-3/2}$. Unlike those of
+eq.~(\ref{eq:css_sum}), the terms are not rational in $j$, and we found no
+reduction of eq.~(\ref{eq:foulger_rss_sum}) to a standard special function.
+Summing the geometric series in Fourier space instead, as for the EVE RSS
+(Section~\ref{sec:maxwell_css}), gives a single integral for the velocity
+and for the displacement since the most recent intrusion (Supporting
+Information, Section~\ref{S-sec:foulger_rss_derivation}):
+\begin{align}
+v_{\text{RSS}}^{\text{DIF}}(x,\tau)
+  &= \frac{b\kappa}{\pi}\int_0^{\infty}
+     k\sin(kx)\,\frac{e^{-\kappa k^2\tau}}{1-e^{-\kappa k^2T}}\,dk,
+  \label{eq:foulger_rss_v} \\
+u_{\text{RSS}}^{\text{DIF}}(x,\tau)
+  &= \frac{b}{\pi}\int_0^{\infty}
+     \frac{\sin(kx)}{k}\,\frac{1-e^{-\kappa k^2\tau}}{1-e^{-\kappa k^2T}}\,dk.
+  \label{eq:foulger_rss_u}
+\end{align}
+At $\tau=T^-$, eq.~(\ref{eq:foulger_rss_u}) equals $b/2$ at every $x>0$,
+so the diffusion RSS conserves the opening exactly as the EV RSS does
+(eq.~\ref{eq:conservation}), and its flanks also reach $\pm V/2$ with no
+lateral boundary condition. Conservation is therefore a property of
+summing step responses that each carry a flank by $b/2$, not of the
+substrate. The two RSS differ in their length scale, $\sqrt{\kappa T}$
+against $aT$, and in how they approach the far-field plateau. The EV RSS
+departs from $V/2$ by about $(1/2-\tau/T)\,V\,aT/(\pi x)$, which decays as
+$1/x$ except at mid-cycle, whereas the departure of the diffusion RSS
+decays faster than any power of $x$.
 
 
 
 \section{Elastic--visco-elastic (EVE) model}
 \label{sec:eve_model}
 
-\subsection{Maxwell half-space and the visco-elastic Stokes kernel}
+\subsection{Maxwell half-space}
 \label{sec:maxwell_model}
 
 The Maxwell relaxation time $\tau_R := \eta/\mu_m$, where $\mu_m$ is the
@@ -741,160 +849,63 @@ shear modulus of the half-space, separates two regimes: on timescales
 $t \ll \tau_R$ the half-space responds elastically, and on timescales $t \gg \tau_R$ it
 flows viscously \citep{burgmann2008rheology}. We model this by replacing
 the Newtonian half-space with a Maxwell body, a Hookean spring and a
-Newtonian dashpot in series. By the elastic--visco-elastic correspondence
-principle \citep{hetland2005postseismic,barbot2010unified}, a Maxwell body
-responds in the Laplace domain like a dashpot with the frequency-dependent
-effective viscosity (Appendix~\ref{app:correspondence})
+Newtonian dashpot in series. We assume that the half-space remains
+incompressible, so that only its shear response relaxes. Under this
+assumption, the elastic--visco-elastic correspondence principle
+\citep{hetland2005postseismic,barbot2010unified} extends the EV
+formulation of Section~\ref{sec:fourier} to the Maxwell half-space
+(Supporting Information, Section~\ref{S-sec:eve_derivation}). Each Fourier
+mode of the displacement then decays at the rate
 \begin{equation}
-\tilde{\eta}(s) = \frac{1}{s/\mu_m + 1/\eta} = \frac{\eta}{1+\tau_R s}.
-\label{eq:eta_eff}
+\alpha(k) := \frac{a|k|}{1+\tau_R a|k|}
+\label{eq:alpha_k}
 \end{equation}
-At $s\to0$ (long times) $\tilde{\eta}(s)\to\eta$, recovering the bare
-Newtonian dashpot; at $s\to\infty$ (short times) $\tilde{\eta}(s)\,s\to\mu_m$,
-recovering the purely elastic response of the spring. Replacing $\eta$ by
-$\tilde{\eta}(s)$ in the Stokes kernel (\ref{eq:stokes}) and returning to
-the time domain gives the visco-elastic Stokes kernel
-(Appendix~\ref{app:correspondence}):
-\begin{equation}
-\sigma_{xz}^{\text{BOT}} + \tau_R\frac{\partial\sigma_{xz}^{\text{BOT}}}{\partial t}
-= \int_{-\infty}^{+\infty}\frac{2\eta}{\pi(x-x')^2}
-  \frac{\partial u(x',t)}{\partial t}\,dx'.
-\label{eq:ve_kernel}
-\end{equation}
-In the limit $\tau_R\to 0$, (\ref{eq:ve_kernel}) reduces to the EV
-Stokes kernel (\ref{eq:stokes}).
-
-\subsubsection{Governing equation in Fourier space}
-
-The equilibrium eq.~(\ref{eq:equil}) expresses the basal traction in terms
-of the plate displacement:
-\begin{equation}
-\sigma_{xz}^{\text{BOT}} = -\frac{EH}{1-\nu^2}\frac{\partial^2 u}{\partial x^2}.
-\label{eq:sigma_from_equil}
-\end{equation}
-Substituting (\ref{eq:sigma_from_equil}) and its time derivative into
-(\ref{eq:ve_kernel}), then applying the spatial Fourier transform
-using (\ref{eq:stokes_FT}):
-\begin{equation}
-\frac{EH}{1-\nu^2}k^2\hat{u}
-+ \tau_R\frac{EH}{1-\nu^2}k^2\frac{\partial\hat{u}}{\partial t}
-= -2\eta|k|\frac{\partial\hat{u}}{\partial t}.
-\label{eq:maxwell_fourier_pre}
-\end{equation}
-Dividing by $2\eta$, using (\ref{eq:a}), and collecting
-$\partial\hat{u}/\partial t$ terms gives the visco-elastic analogue of
-(\ref{eq:fourier}):
-\begin{equation}
-\frac{\partial\hat{u}}{\partial t}
-= -\left(\frac{a|k|}{1+\tau_R a|k|}\right)\hat{u}.
-\label{eq:maxwell_fourier}
-\end{equation}
+instead of the EV rate $a|k|$ of eq.~(\ref{eq:fourier}).
 The denominator $1+\tau_R a|k|$ caps the relaxation rate at $1/\tau_R$ for
 $|k| \gg 1/(a\tau_R)$, so short-wavelength (near-field) features decay more
-slowly than in the EV case.
+slowly than in the EV case. The crossover wavenumber defines the Maxwell
+length $\ell_M := a\tau_R$ (Supporting Information,
+Section~\ref{S-sec:eve_asymptotics}). In the limit $\tau_R\to 0$,
+$\alpha(k)\to a|k|$ and the EV model is recovered.
 
-\subsection{Step response and asymptotic behaviour}
+\subsection{Step response}
 \label{sec:eve_step}
 
-Equation~(\ref{eq:maxwell_fourier}) is separable in $k$, yielding a decaying
-exponential for each wavenumber:
-\begin{equation}
-\hat{u}(k,t) = \hat{u}(k,0)\exp\!\left(-\frac{a|k|}{1+\tau_R a|k|}\,t\right).
-\label{eq:maxwell_fourier_sol}
-\end{equation}
-Applying the Heaviside initial condition (\ref{eq:IC_FT}):
-\begin{equation}
-\hat{u}(k,t) = b\pi\delta(k)
-  + \frac{ib}{k}\exp\!\left(-\frac{a|k|}{1+\tau_R a|k|}\,t\right).
-\label{eq:maxwell_IC_evolved}
-\end{equation}
-Taking the inverse Fourier transform and following the same parity argument as
-in Section~\ref{sec:step}, the EVE step displacement requires numerical
-integration:
+For the step initial condition (eq.~\ref{eq:IC}), the EVE step
+displacement and velocity are (Supporting Information,
+Section~\ref{S-sec:eve_step_derivation})
 \begin{equation}
 u_{\text{STEP}}^{\text{EVE}}(x,t) = \frac{b}{2}
   - \frac{b}{\pi}\int_0^{+\infty}
     \frac{\sin(kx)}{k}\exp\!\left(-\frac{akt}{1+\tau_R ak}\right)dk,
 \label{eq:maxwell_step}
 \end{equation}
-since the rational exponent prevents the closed-form Dirichlet evaluation of
-Appendix~\ref{app:step}. The surface velocity follows by differentiating
-(\ref{eq:maxwell_step}) with respect to $t$:
 \begin{equation}
 v_{\text{STEP}}^{\text{EVE}}(x,t) = \frac{b a}{\pi}\int_0^{+\infty}
   \frac{\sin(kx)}{1+\tau_R ak}
   \exp\!\left(-\frac{akt}{1+\tau_R ak}\right)dk.
 \label{eq:maxwell_vel}
 \end{equation}
-We evaluate both integrals numerically (Appendix~\ref{app:numerics}).
+Unlike the EV step (eq.~\ref{eq:step}), these integrals have no closed
+form, and we evaluate them numerically (Supporting Information, Section~\ref{S-sec:eve_numerics}).
 
-The exponent in (\ref{eq:maxwell_step}) reveals two physically distinct regimes.
-In the long-wavelength limit ($k\to 0$ or $t\to\infty$), $1+\tau_R ak \approx 1$
-and the exponential reduces to $\exp(-akt)$, recovering the EV
-Dirichlet integral of Section~\ref{sec:step}. The elastic memory of the
-half-space fades at large distances and late times, and the model converges
-to the Newtonian viscous limit. In the short-wavelength limit ($k\to\infty$ or
-$t\to 0$), $1+\tau_R ak \approx \tau_R ak$ and the exponent saturates:
-\begin{equation}
-\lim_{k\to\infty}\left(-\frac{akt}{1+\tau_R ak}\right) = -\frac{t}{\tau_R}.
-\label{eq:maxwell_saturation}
-\end{equation}
-The saturation applies to wavenumbers $k \gtrsim 1/\ell_M$, where
-$\ell_M := a\tau_R$ is the Maxwell length. At early times $t\ll\tau_R$, the exponential is close to unity at all
-wavenumbers, so the displacement remains close to the initial step. For $t\sim\tau_R$, near-field
-deformation decays exponentially at the fixed rate $1/\tau_R$, representing
-pure Maxwell relaxation of the half-space independent of the plate.
-Together, (\ref{eq:maxwell_vel}) and (\ref{eq:maxwell_saturation}) show
-that the EVE model introduces a short-time, near-field stiffening relative
-to the EV model, and that the EVE step response converges to the EV one
-at $t\gg\tau_R$.
-
-The saturated exponent also gives the near-axis velocity in closed form.
-For $k \gg 1/(a\tau_R)$, the integrand of (\ref{eq:maxwell_vel}) reduces
-to $\sin(kx)\,e^{-t/\tau_R}/(\tau_R k)$, and these wavenumbers control the
-velocity as $x \to 0$. The Dirichlet integral of Section~\ref{sec:step}
-then gives
+The EVE step response converges to the EV one for $t\gg\tau_R$ and
+departs from it near the axis at early times (Supporting Information,
+Section~\ref{S-sec:eve_asymptotics}). Its clearest signature is the
+near-axis velocity, which follows in closed form (Supporting Information,
+Section~\ref{S-sec:eve_step_derivation}):
 \begin{equation}
 v_{\text{STEP}}^{\text{EVE}}(x\to0^+,\,t) = \frac{b}{2\tau_R}\,e^{-t/\tau_R},
 \label{eq:maxwell_plateau}
 \end{equation}
 a finite plateau that decays at the Maxwell rate, whereas the EV velocity
 vanishes at the axis. The near-field signal of the EVE model is an
-elastic rebound of the half-space.
-
-Figure~\ref{fig:maxwell_halfspace_step} shows the EVE STEP response in
-the same layout as its EV counterpart (Fig.~\ref{fig:viscous_halfspace_step}):
-same velocity unit $b/\tau_R$, colour scale, windows, vertical guide
-$x = at$ and times, except that its first row shows the limit
-$t\to0^+$ rather than $t = 0.001\,\tau_R$. Differences between
-the two figures reflect only the rheology. Unlike the EV
-case, the surface velocity is finite immediately after the intrusion and
-reaches $b/(2\tau_R)$ at the axis, the near-field plateau of
-eq.~(\ref{eq:maxwell_plateau}). Peak
-surface velocity is largest at $t\to0^+$ and falls with increasing
-$t$, and the underlying flow lobe shrinks and thins in step, the same
-qualitative decay as the EV STEP field, but on the timescale $\tau_R$.
-
-\begin{figure*}
-  \centering
-  \includegraphics[width=\textwidth]{fig/fig_halfspace_step_maxwell_contour.png}
-  \caption{EVE STEP response to a single dike intrusion of opening $b$.
-    Layout, units, colour scale and parameters as in
-    Fig.~\ref{fig:viscous_halfspace_step}, with $\tau_R=\eta/\mu_m$ from
-    the shared-modulus closure (eq.~\ref{eq:tau_R_shared}). Left column:
-    $v_{\text{STEP}}^{\text{EVE}}$ (eq.~\ref{eq:maxwell_vel}) and
-    $u_{\text{STEP}}^{\text{EVE}}$ (eq.~\ref{eq:maxwell_step}). Rows show
-    $t/\tau_R \in \{0^+,\,0.25,\,0.5,\,1,\,2,\,3\}$; the first row is the
-    limit $t\to0^+$, evaluated in closed form, where the surface velocity
-    reaches $b/(2\tau_R)$ at the axis (eq.~\ref{eq:maxwell_plateau}). The
-    dashed vertical line marks the EV velocity-peak position $x=at$.}
-  \label{fig:maxwell_halfspace_step}
-\end{figure*}
+elastic rebound of the half-space. The interior flow of the EVE STEP response and its field at six
+times are given in the Supporting Information
+(Section~\ref{S-sec:eve_fields}, Fig.~\ref{S-fig:maxwell_halfspace_step}).
 
 \subsection{EVE Recurrent Steady State}
 \label{sec:maxwell_css}
-
-\subsubsection{Infinite sum and Fourier periodicity condition}
 
 The EVE RSS is the superposition of step-response velocities from all
 preceding intrusions, by the same argument as in Section~\ref{sec:css}:
@@ -902,32 +913,10 @@ preceding intrusions, by the same argument as in Section~\ref{sec:css}:
   v_{\text{RSS}}^{\text{EVE}}(x,\tau)
   = \sum_{j=0}^{\infty} v_{\text{STEP}}^{\text{EVE}}(x,\,\tau + jT).
 \end{equation}
-Writing $v_{\text{STEP}}^{\text{EVE}}$ in Fourier space
-(Section~\ref{sec:maxwell_model}, eq.~(\ref{eq:maxwell_vel})) as
-$\frac{b a}{\pi}\int_0^\infty \frac{\sin(kx)}{1+\tau_R ak}\,e^{-\alpha(k)(\tau+jT)}\,dk$,
-with the effective Maxwell decay rate
-\begin{equation}
-  \alpha(k) := \frac{ak}{1+\tau_R ak},
-  \label{eq:alpha_k}
-\end{equation}
-each past intrusion contributes a factor $e^{-\alpha(k)jT}$.  The series
-converges for all $k>0$ and the geometric sum
-$\sum_{j=0}^{\infty}e^{-\alpha(k)jT} = (1-e^{-\alpha(k)T})^{-1}$ can be
-performed inside the Fourier integral.  The same result follows from requiring each Fourier mode to repeat from
-one cycle to the next, apart from the offset added by each intrusion,
-$\hat{u}(k,0^+) = \hat{u}(k,T^-) + ib/k$.  Together with the decay
-(\ref{eq:maxwell_fourier}) within the cycle, this condition has the unique
-solution
-\begin{equation}
-  \hat{u}(k,\tau) = \frac{ib/k}{1-e^{-\alpha(k)T}}\,e^{-\alpha(k)\tau},
-  \qquad \tau\in[0,T).
-  \label{eq:maxwell_css_fourier}
-\end{equation}
-
-\subsubsection{Physical-space representation, conservation, and limits}
-
-Inverting (\ref{eq:maxwell_css_fourier}) gives the EVE RSS velocity
-and displacement:
+Each past intrusion multiplies every Fourier mode by
+$e^{-\alpha(k)jT}$, and the geometric sum over $j$ gives the EVE RSS
+velocity and displacement (Supporting Information,
+Section~\ref{S-sec:eve_rss_derivation}):
 \begin{align}
   v_{\text{RSS}}^{\text{EVE}}(x,\tau)
   &= \frac{b a}{\pi}\int_0^{\infty}
@@ -940,36 +929,19 @@ and displacement:
      \frac{1-e^{-\alpha(k)\tau}}{1-e^{-\alpha(k)T}}\,dk.
   \label{eq:maxwell_css_u}
 \end{align}
-Integrating the velocity over one full period, using
-$\int_0^T e^{-\alpha\tau}/(1-e^{-\alpha T})\,d\tau = 1/\alpha$ and the
-algebraic identity $a/[(1+\tau_R ak)\,\alpha(k)] = 1/k$, gives
-\begin{equation}
-  \int_0^T v_{\text{RSS}}^{\text{EVE}}(x,\tau)\,d\tau
-  = \frac{b}{\pi}\int_0^{\infty}
-    \frac{\sin(kx)}{k}\,dk = \frac{b}{2},
-\end{equation}
-where the last step is the Dirichlet integral. Half the dike opening,
-$b/2$, is recovered every cycle, independent of $\tau_R$, matching the EV
-RSS result (\ref{eq:conservation}) and the late-time limit $b/2$ of the
-single-event EVE displacement (\ref{eq:maxwell_step}). In the limit
+Integrating the velocity over one cycle shows that each flank recovers
+half the dike opening, $b/2$, every cycle, independent of $\tau_R$, matching the EV
+RSS result (eq.~\ref{eq:conservation}) and the late-time limit $b/2$ of the
+single-event EVE displacement (eq.~\ref{eq:maxwell_step}). In the limit
 $\tau_R\to 0$, $\alpha(k)\to ak$ and $(1+\tau_R ak)^{-1}\to 1$, and
-(\ref{eq:maxwell_css_v}) reduces to the EV RSS Fourier integral whose
+eq.~(\ref{eq:maxwell_css_v}) reduces to the EV RSS Fourier integral whose
 closed form is the Digamma series of Section~\ref{sec:css}.  For
 $\tau_R > 0$, the saturating denominator $1+\tau_R ak$ prevents this
-reduction, and we evaluate (\ref{eq:maxwell_css_v}) numerically
-(Appendix~\ref{app:numerics}).
+reduction, and we evaluate eq.~(\ref{eq:maxwell_css_v}) numerically
+(Supporting Information, Section~\ref{S-sec:eve_numerics}).
 
-The interior flow of the EVE RSS again follows from
-eq.~(\ref{eq:halfspace_kernel}), with $v_s$ set to
-$v_{\text{RSS}}^{\text{EVE}}$ (\ref{eq:maxwell_css_v}).
-Figure~\ref{fig:maxwell_halfspace_css} shows it in the same layout,
-normalisation and phases as the EV RSS
-(Fig.~\ref{fig:viscous_halfspace_css}), for the same $T = 5\tau_R$,
-except that its first row shows the limit $\tau\to0^+$. Far from the axis
-($|x| \gg aT$), each flank moves at $V/2$ throughout the cycle, as in the
-EV RSS. Near the axis, the cycle starts from a finite velocity jump at the
-source. Each past intrusion contributes the plateau
-(\ref{eq:maxwell_plateau}) at its own age $\tau + jT$, and summing these
+Near the axis, each past intrusion contributes the plateau
+(eq.~\ref{eq:maxwell_plateau}) at its own age $\tau + jT$, and summing these
 contributions gives
 \begin{equation}
 v_{\text{RSS}}^{\text{EVE}}(x\to0^+,\,\tau)
@@ -977,90 +949,28 @@ v_{\text{RSS}}^{\text{EVE}}(x\to0^+,\,\tau)
 \label{eq:maxwell_rss_jump}
 \end{equation}
 so the velocity jumps by twice this value across the axis for any
-$\tau_R>0$, whereas the EV RSS vanishes continuously there. Immediately
-after an intrusion, the near-axis velocity is about
-$2.5\,V$ (eq.~\ref{eq:maxwell_rss_jump}), the elastic rebound of the
-most recent intrusion together with the remnants of earlier ones. This
-jump decays at the rate $1/\tau_R$, to about $0.9\,V$ at
-$\tau = 0.2\,T = \tau_R$ and $0.3\,V$ at $\tau = 0.4\,T$. By the end of
-the cycle it has all but vanished, and the profile has smoothed into a
-monotonic ramp from $-V/2$ to $+V/2$ over a distance of order $aT$, as in
-the EV RSS. The interior field follows the same pattern as in the EV
-case. Upwelling beneath the axis and outward flow beneath the plate persist
-at every phase, and the speed over most of the half-space stays between
-roughly $0.1\,V$ and $V/2$ (middle column). A low-velocity region opens
-beneath the axis after each intrusion and grows until the next one (right
-column).
-
-\begin{figure*}
-  \centering
-  \includegraphics[width=\textwidth]{fig/fig_halfspace_css_maxwell_contour.png}
-  \caption{EVE RSS for $T=5\tau_R$. Layout, units, colour scale, phases
-    and parameters as in Fig.~\ref{fig:viscous_halfspace_css}, with
-    $\tau_R=\eta/\mu_m$ from the shared-modulus closure
-    (eq.~\ref{eq:tau_R_shared}). Left column:
-    $v_{\text{RSS}}^{\text{EVE}}$ (eq.~\ref{eq:maxwell_css_v}) and
-    $u_{\text{RSS}}^{\text{EVE}}$ (eq.~\ref{eq:maxwell_css_u}). The first
-    row is the limit $\tau\to0^+$, computed from its exact form: the
-    displacement since the most recent intrusion is zero, and the axial
-    velocity $(b/2\tau_R)/(1-e^{-T/\tau_R})\approx2.5\,V$
-    (eq.~\ref{eq:maxwell_rss_jump}) lies beyond the plotted range and is
-    clipped at $2\,V$. The dashed vertical line marks the EV velocity-peak
-    position $x=a\tau$ of the most recent intrusion.}
-  \label{fig:maxwell_halfspace_css}
-\end{figure*}
+$\tau_R>0$, whereas the EV RSS vanishes continuously there. The jump
+decays at the rate $1/\tau_R$ within each cycle. The interior flow of the
+EVE RSS and its field over one cycle are given in the Supporting
+Information (Section~\ref{S-sec:eve_fields},
+Fig.~\ref{S-fig:maxwell_halfspace_css}).
 
 \subsection{Shared-modulus closure for $\tau_R$}
-\label{sec:tauR_shared}
+\label{sec:tauR}
 
-Section~\ref{sec:results} fits the EVE RSS to real data alongside its
-EV counterpart.  A free $\tau_R$ alongside $(a,\,b)$ would let the extra
-parameter absorb noise rather than test whether the EVE model improves the
-fit.  A model with one more free parameter always reaches at least as low a
-$\chi^2$, whether or not that parameter is physically warranted.  We
-instead derive $\tau_R$ from $a$, so that the EVE RSS carries the same
-number of free parameters as the EV RSS it is compared against.
-
-Doing so requires the shear modulus $\mu_m$ of the half-space, left
-general in eq.~(\ref{eq:eta_eff}) so far. By definition,
-$\tau_R := \eta/\mu_m$ is a material property of the half-space alone.
-The EV model already contains an analogous timescale, the ratio of the
-half-space viscosity to the shear modulus of the plate,
+The EVE fits of Section~\ref{sec:results} carry the same number of
+free parameters as the EV fits, because we derive $\tau_R$ from $a$
+instead of fitting it. Assuming that the half-space shares the shear
+modulus of the plate, $\mu_m = E/[2(1+\nu)]$ (Supporting Information,
+Section~\ref{S-sec:tauR_shared}), and inverting eq.~(\ref{eq:a}) for $\eta$
+gives
 \begin{equation}
-\tau_{\text{EV}} := \frac{\eta}{\mu_{\text{plate}}}, \qquad
-\mu_{\text{plate}} := \frac{E}{2(1+\nu)},
-\label{eq:tau_EV}
-\end{equation}
-which is the time the EV velocity peak takes to travel
-$a\tau_{\text{EV}} = H/(1-\nu) \approx 1.3\,H$. The two timescales differ
-only in which shear modulus, $\mu_m$ or $\mu_{\text{plate}}$, is paired with
-$\eta$.
-
-We adopt the simplest closure available without additional data: the
-half-space shares the shear modulus of the elastic plate it underlies,
-\begin{equation}
-\mu_m = \mu_{\text{plate}}.
-\label{eq:mu_shared}
-\end{equation}
-This closure makes the two relaxation times identical:
-\begin{equation}
-\tau_R = \frac{\eta}{\mu_m} = \frac{\eta}{\mu_{\text{plate}}} =
-  \tau_{\text{EV}}.
-\end{equation}
-Combined with $\eta = EH/[2a(1-\nu^2)]$, the inversion of the characteristic
-velocity (\ref{eq:a}), this gives
-\begin{equation}
-\tau_R = \tau_{\text{EV}} = \frac{H}{a(1-\nu)},
+\tau_R = \frac{H}{a(1-\nu)},
 \label{eq:tau_R_shared}
 \end{equation}
-a relaxation time set entirely by the fitted characteristic velocity $a$
-and the canonical parameters $H$ and $\nu$ (Section~\ref{sec:disc_rheology}),
-with no independent estimate of $\mu_m$ or $\eta$.  The shared-modulus
-closure is a simplifying assumption, because the shear modulus of the
-half-space can differ from that of the plate.  We adopt it in the absence of independent
-constraints, and it keeps
-the EV-versus-EVE comparison of Section~\ref{sec:results} an
-equal-parameter test of functional form.
+so that $\ell_M = a\tau_R = H/(1-\nu)$ depends on the plate thickness
+alone. This closure is a simplifying assumption, whose consequences we
+discuss in Section~\ref{sec:disc_eve}.
 
 % ====================================================================
 \section{Applications to magmatic rift systems}
@@ -1080,13 +990,10 @@ contrasting settings.
 
 Both records cover only part of one cycle. They span 12--17~yr after the
 onset of the Krafla episode and 1--25~yr after the Asal event, and in
-neither case has a later intrusion been documented. We set the recurrence
-interval through the far-field conservation of the RSS
-(eq.~\ref{eq:conservation}). Each flank advances by $b/2$ per cycle,
-so the two flanks separate by the full dike opening $b$ every $T$. The
-rift opening rate is then $V = b/T$, and each flank moves at $\pm V/2$ far
-from the axis. We take
-$V$ from an independent, long-term estimate of the rift opening rate, from
+neither case has a later intrusion been documented. Far-field
+conservation of the RSS (eq.~\ref{eq:conservation}) makes the rift
+opening rate $V = b/T$, with each flank moving at $\pm V/2$ far from the
+axis. We take $V$ from an independent, long-term estimate of the rift opening rate, from
 global plate motion models or regional geodetic studies, and derive the
 recurrence interval from the fitted opening as $T = b/V$.
 This leaves two free parameters, the characteristic velocity $a$ and the
@@ -1113,34 +1020,47 @@ $\Delta\mathrm{AIC} = \mathrm{AIC} - \mathrm{AIC}_{\mathrm{EV}}$, so that
 positive values favour the EV RSS. Because both models carry
 the same number of free parameters, the AIC difference reduces to the
 difference in $\chi^2$, and any preference reflects only the shape of the
-predicted deformation.
+predicted deformation. Where $\chi^2_r$ well exceeds one, as at Asal, the
+misfit exceeds the stated data errors and the raw $\Delta\mathrm{AIC}$
+overstates the evidence. We therefore also give a rescaled
+$\Delta\mathrm{AIC}$, divided by the $\chi^2_r$ of the EV fit at the same
+site, which is the overdispersion correction of \citet{burnham2002model}.
+We minimise $\chi^2$ on a log-spaced grid
+spanning five decades in $a$, four (Krafla) or six (Asal) in $\kappa$, and
+$b$ from the floor set by the minimum recurrence interval at each site to
+20~m; every landscape contains a single minimum.
 
 \begin{table*}
 \centering
 \caption{Best-fit RSS parameters for the joint Krafla and Asal fits, with
   $1\sigma$ ranges in brackets ($\Delta\chi^2 \le 2.30$ region projected
-  onto each axis of the $(a,b)$ landscape; at Krafla, $c$ is minimised at
+  onto each axis of the $(a,b)$ or $(\kappa,b)$ landscape; at Krafla, $c$ is minimised at
   every grid point). The recurrence interval is derived as $T=b/V$
   ($V=18$~mm~yr$^{-1}$ at Krafla, 13~mm~yr$^{-1}$ at Asal) and $\tau_R$
-  from $a$ through (\ref{eq:tau_R_shared}); $c$ is the reference-frame
-  offset of the \citet{hofton1996post} profile, and $p$ the number of free
-  parameters. At Asal, $\chi^2/n$ is 1.37 (EV) and 1.62 (EVE) on the 33
-  time-series points and 21.3 and 25.4 on the 15 profile points.
-  The Diffusion row is the Fickian model of \citet{foulger1992post} refit
-  under the same conditions as the RSS, with
-  $\kappa = 2.70$~m$^2$~s$^{-1}$ in place of $a$; its $1\sigma$ ranges were
-  not computed. $\Delta$AIC is relative to the EV RSS at the same site.}
+  from $a$ through eq.~(\ref{eq:tau_R_shared}); $c$ is the reference-frame
+  offset of the \citet{hofton1996post} profile. Each model has three
+  free parameters at Krafla ($a$ or $\kappa$, $b$ and $c$) and two at Asal. The diffusion RSS rows are the solution of
+  \citet{foulger1992post} summed over past intrusions
+  (Section~\ref{sec:foulger_rss}) and fitted under the same conditions,
+  with the diffusivity $\kappa$ in place of $a$. $\Delta\mathrm{AIC} = \mathrm{AIC} - \mathrm{AIC}_{\mathrm{EV}}$ at the same site, so positive values favour the EV RSS; in parentheses, the rescaled value (divided by the $\chi^2_r$ of the EV fit, Section~\ref{sec:results}). RMSE is the
+  root-mean-square of the unweighted residuals at the best fit: both Krafla
+  profiles together (cm), and at Asal the time series (mm) / the velocity
+  profile (mm~yr$^{-1}$).}
 \label{tab:fits}
-\begin{tabular}{llcccccccc}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llccccccccc}
 \hline
-Site & Model & $a$ ($10^{-5}$~m~s$^{-1}$) & $b$ (m) & $T$ (yr) & $\tau_R$ (yr) & $c$ (cm) & $p$ & $\chi^2_r$ & $\Delta$AIC \\
+Site & Model & $a$ & $\kappa$ & $b$ & $T$ & $\tau_R$ & $c$ & $\chi^2_r$ & RMSE & $\Delta$AIC \\
+ & & ($10^{-5}$~m~s$^{-1}$) & (m$^2$~s$^{-1}$) & (m) & (yr) & (yr) & (cm) & & & \\
 \hline
-Krafla ($n=37$) & EV RSS  & 4.99 [4.21, 5.82] & 1.71 [1.60, 1.80] & 95 [89, 100] & --              & 6.5 & 3 & 1.61 & --      \\
-                & EVE RSS & 11.9 [10.8, 13.1] & 1.60 [1.51, 1.69] & 89 [84, 94]  & 3.6 [3.2, 3.9]  & 6.6 & 3 & 1.82 & $+7.1$  \\
-                & Diffusion & --              & 2.81              & --           & --              & 6.4 & 3 & 4.90 & $+111.7$ \\
+Krafla          & EV RSS  & 4.99 [4.21, 5.83] & -- & 1.71 [1.61, 1.80] & 95 [89, 100] & -- & 6.5 & 1.61 & 2.45 & -- \\
+($n=37$)        & Diffusion RSS & -- & 0.60 [0.51, 0.72] & 2.12 [1.97, 2.27] & 118 [110, 126] & -- & 6.4 & 2.85 & 2.61 & $+42.0$ (26.1) \\
+                & EVE RSS & 11.9 [10.8, 13.1] & -- & 1.60 [1.51, 1.69] & 89 [84, 94] & 3.6 [3.2, 3.9] & 6.6 & 1.82 & 2.63 & $+7.1$ (4.4) \\
 \hline
-Asal ($n=48$)   & EV RSS  & 1.00 [0.97, 1.04] & 0.673 [0.666, 0.681] & 52 [51, 52] & --             & --  & 2 & 7.93 & --      \\
-                & EVE RSS & 6.95 [6.77, 7.14] & 0.642 [0.637, 0.648] & 49 [49, 50] & 6.1 [5.9, 6.2] & --  & 2 & 9.46 & $+70.3$ \\
+Asal            & EV RSS  & 1.00 [0.96, 1.04] & -- & 0.673 [0.666, 0.681] & 52 [51, 52] & -- & -- & 7.93 & 16.0 / 3.75 & -- \\
+($n=48$)        & Diffusion RSS & -- & 0.0133 [0.0126, 0.0141] & 0.720 [0.711, 0.729] & 55 [55, 56] & -- & -- & 8.80 & 18.4 / 4.07 & $+40.2$ (5.1) \\
+                & EVE RSS & 6.95 [6.75, 7.16] & -- & 0.642 [0.636, 0.649] & 49 [49, 50] & 6.1 [5.9, 6.3] & -- & 9.46 & 17.4 / 3.83 & $+70.3$ (8.9) \\
 \hline
 \end{tabular}
 \end{table*}
@@ -1155,12 +1075,12 @@ decade, with some 20 dike intrusions along the Krafla fissure swarm
 profiles from these campaigns. The first comprises 20 stations of
 \citet{foulger1992post} (their Figure~2b), differenced between 1987 and
 1990. The second comprises 17 stations of \citet{hofton1996post} (their
-Figure~5, the same profile they compare with the diffusion model in their
+Figure~5, the same profile they compared with the diffusion model in their
 Figure~16), differenced between 1987 and 1992. Each point carries its
 published $1\sigma$ error bar. The two profiles also differ in their
-spatial reference. \citet{foulger1992post} tie their displacements to
+spatial reference. \citet{foulger1992post} tied their displacements to
 near-rift stations that showed no significant deformation, whereas
-\citet{hofton1996post} state that the zero level of their profile is
+\citet{hofton1996post} stated that the zero level of their profile is
 arbitrary. We therefore add a constant offset $c$ to the model for the
 \citet{hofton1996post} profile alone and solve for it during the fit.
 
@@ -1168,14 +1088,14 @@ We measure time for both profiles from the onset of the episode,
 $t_0 = 1975$. Our RSS represents each episode as a single intrusion of
 opening $b$ and predicts each profile from the elapsed times
 $(\tau_i,\tau_f)$ since that intrusion, so the two datasets need a common
-origin. Neither published study measures time from the onset.
-\citet{foulger1992post} treat their 1987--1990 displacements as an
+origin. Neither published study measured time from the onset.
+\citet{foulger1992post} treated their 1987--1990 displacements as an
 instantaneous velocity 11~yr after the dike intrusions, and
-\citet{hofton1996post} treat their 1987--1992 displacements as one 13~yr
-after, so both place the intrusion in 1979. \citet{hofton1996post}
-likewise inject all dikes of their visco-elastic model simultaneously in
-1979, and report that spreading the injections over the real nine-year
-sequence changes the 1987--1992 field negligibly. We prefer the onset
+\citet{hofton1996post} treated their 1987--1992 displacements as one 13~yr
+after, so both placed the intrusion in 1979. \citet{hofton1996post}
+likewise injected all dikes of their visco-elastic model simultaneously in
+1979, and reported that spreading the injections over the real nine-year
+sequence changed the 1987--1992 field negligibly. We prefer the onset
 because the half-space begins to relax as soon as the first dike opens the
 elastic plate, in December 1975. An origin in 1979 would treat the stresses imposed by the intrusions of the
 preceding four years as if their relaxation had not yet started. Because
@@ -1187,33 +1107,51 @@ $\tau = 12$--$15$~yr and $12$--$17$~yr after the intrusion.
 With this common origin, we fit both profiles jointly, because they
 record the same episode.  A single $(a,b)$ is shared by the two profiles,
 each is evaluated at its own $(\tau_i,\tau_f)$, and the pooled $\chi^2$
-(\ref{eq:chi2}) is minimised over the $n=37$ stations combined, with $c$
+(eq.~\ref{eq:chi2}) is minimised over the $n=37$ stations combined, with $c$
 as a third free parameter. The recurrence interval follows from $T = b/V$ with
 $V=18$~mm~yr$^{-1}$, the NUVEL-1A full spreading rate
 for north Iceland \citep{demets1994effect}, which \citet{hofton1996post}
-adopt as the time-averaged opening rate across the region.
+adopted as the time-averaged opening rate across the region.
 \citet{foulger1992post} used the 19~mm~yr$^{-1}$ predicted by the earlier
 NUVEL-1 model, which the NUVEL-1A revision of the geomagnetic time scale
-superseded.
+superseded.  No rifting episode has followed the 1975--1984 sequence
+through at least 2008, the end of the InSAR record that \citet{ali2014geodetic}
+explained with post-rifting relaxation, plate spreading and magma-chamber
+sources alone. We therefore require
+$T \geq 33$~yr, which under $T = b/V$ becomes $b \geq 0.59$~m.
 
-Both models reproduce the near-rift step and the far-field plateau of the
-two profiles with $\chi^2_r < 2$ (Fig.~\ref{fig:krafla_v_constrained}a,b;
-Table~\ref{tab:fits}), and the data favour the EV RSS at the same
-parameter count ($\Delta\mathrm{AIC}=+7.1$).
+The EV and EVE RSS both reproduce the near-rift step and the far-field
+plateau of the two profiles with $\chi^2_r < 2$
+(Fig.~\ref{fig:krafla_v_constrained}a,b; Table~\ref{tab:fits}), and the
+data favour the EV RSS at equal parameter count
+($\Delta\mathrm{AIC}=+7.1$, or $+4.4$ rescaled). Both fit the \citet{foulger1992post} profile
+within its errors ($\chi^2/n = 0.79$ and 0.83 over 20 stations), and most
+of the misfit comes from the \citet{hofton1996post} profile
+($\chi^2/n = 2.29$ and 2.66 over 17 stations). Both $\chi^2$ landscapes
+have a single closed minimum within the $3\sigma$ contour
+(Fig.~\ref{fig:krafla_v_constrained}c,d), so the short observation window
+still bounds both $a$ and $b$. The correlation between $a$ and $b$ is negligible
+in the EV landscape and weak in the EVE landscape (correlation
+coefficients of 0.04 and 0.27).
 
-Both $\chi^2$ landscapes have a single closed minimum within the
-$3\sigma$ contour (Fig.~\ref{fig:krafla_v_constrained}c,d), so the
-short observation window still bounds both $a$ and $b$
-(Table~\ref{tab:fits}).  The two parameters are nearly uncorrelated in
-the EV landscape and positively correlated in the EVE landscape.
-
-For comparison, we refit the diffusion model of
-Fig.~\ref{fig:hofton_diffusion} under the same conditions as the RSS:
-one $(\kappa,b)$ shared by the two profiles, $t_0 = 1975$, and the offset
-$c$ of the \citet{hofton1996post} profile solved during the fit.  The
-refit gives $\kappa = 2.70$~m$^2$~s$^{-1}$, $b = 2.81$~m and $c = 6.4$~cm,
-with $\chi^2_r = 4.90$ against 1.61 for the EV RSS at the same parameter
-count ($\Delta\mathrm{AIC} = +111.7$; Table~\ref{tab:fits}).
+A fair comparison with diffusion requires the same recurrence.
+\citet{heki1993plate} superposed the erfc solution over an infinite series
+of past intrusions (their eq.~4), which gives the diffusion
+RSS, with far-field velocity $V/2$ (Section~\ref{sec:foulger_rss},
+eq.~\ref{eq:foulger_rss_sum}).  We fit this sum under the same conditions
+as the RSS: $T = b/V$, one $(\kappa,b)$ shared by the two profiles,
+$t_0 = 1975$, and the offset $c$ of the \citet{hofton1996post} profile solved
+during the fit.  The fit gives $\kappa = 0.60$~m$^2$~s$^{-1}$, $b = 2.12$~m,
+$T = 118$~yr and $c = 6.4$~cm, with $\chi^2_r = 2.85$ against 1.61 for the EV
+RSS at the same parameter count ($\Delta\mathrm{AIC} = +42.0$, or $+26.1$ rescaled;
+Table~\ref{tab:fits}).  The two models fit the \citet{foulger1992post} profile
+equally well ($\chi^2 = 15.8$ for both), and the \citet{hofton1996post}
+stations within 60~km of the axis nearly so ($\chi^2 = 32.3$ for diffusion,
+29.4 for EV).  The preference comes from the four \citet{hofton1996post}
+stations beyond 60~km ($\chi^2 = 48.6$ against 9.5).  Without the sum, a single
+intrusion gives $\kappa = 2.70$~m$^2$~s$^{-1}$, $b = 2.81$~m and
+$\chi^2_r = 4.90$, so about 60 per cent of its excess misfit over the EV RSS
+reflects the missing recurrence rather than the diffusion operator.
 
 \begin{figure*}
   \centering
@@ -1249,43 +1187,39 @@ mid-1980s.  \citet{vigny2007twenty} also measured rift-perpendicular GPS
 velocities along a transect crossing the rift, at a mean epoch of
 $\approx19$~yr after the event.  We digitised all 33 time-series points
 from their Figure~3 and all 15 profile points from their velocity
-transect, and fit both jointly with the EV and EVE RSS forward models of
-Sections~\ref{sec:css} and~\ref{sec:maxwell_css}.
+transect, and fit both jointly with the EV, diffusion and EVE RSS forward models of
+Sections~\ref{sec:css}, \ref{sec:foulger_rss} and~\ref{sec:maxwell_css}.
 
 The predicted baseline
 change is $\Delta L = 2u(x_0,\tau)$ at $x_0 = 2$~km, half the EP00--DF00
 rift-perpendicular separation, with the rifting onset fixed at
 $t_0 = 1978.85$~yr \citep{vigny2007twenty}.  The predicted velocity profile
-is evaluated at the transect epoch, with the model centre placed at
-$x=+1$~km northeast of the topographic rift axis, following
+is evaluated at the transect epoch, with the model centre placed 1~km northeast of the topographic rift axis, following
 \citet{vigny2007twenty}.  The time series of \citet{vigny2007twenty} is
 referenced to the first measurement epoch, $\tau_{\mathrm{ref}} \approx
 1.1$~yr after the rifting event, rather than to the onset.  We therefore
 subtract from each model curve its own prediction at $\tau_{\mathrm{ref}}$,
 which anchors $\Delta L = 0$ at the reference epoch without introducing a
-free parameter.
+free parameter. The velocity profile is expressed in the Somalia reference
+frame, in which the SW flank is nearly fixed and the NE flank moves at the
+full rate. Because the model's far-field asymptotes are $\pm V/2$, the
+frame shift is $V/2$ and is not fitted.
 
 As at Krafla, the recurrence interval follows from the opening-rate
 relation $T = b/V$.  We take
 $V = 13$~mm~yr$^{-1}$, the long-term Arabia--Somalia rate reported by
 \citet{vigny2007twenty}.  We do not use the $\approx16$~mm~yr$^{-1}$ opening
-they measure across the Asal rift itself: they attribute its excess over
+they measured across the Asal rift itself: they attributed its excess over
 the long-term rate to the post-1978 transient, which the RSS already produces,
-so adopting it as $V$ would count the transient twice.
-
-The velocity
-profile is expressed in the Somalia reference frame, in which the SW flank
-is nearly fixed and the NE flank moves at the full rate.  Because the
-model's far-field asymptotes are $\pm V/2$, the frame shift is $V/2$ and
-is not fitted.  No second intrusion has been
+so adopting it as $V$ would count the transient twice. No second intrusion has been
 documented at Asal--Ghoubbet since 1978: \citet{smittarello2016transient}
-analyse over 40~yr of geodetic monitoring (1972--2016) as the relaxation of
+analysed over 40~yr of geodetic monitoring (1972--2016) as the relaxation of
 that single event.  We therefore require $T \geq T_{\min} = 37.2$~yr, the
 1978--2016 span, which under $T = b/V$ becomes the lower bound
 $b \geq V\,T_{\min} \approx 0.48$~m.  Only $(a,b)$ remain free.
 
 The EV RSS fits the Asal record better than the EVE RSS at equal
-parameter count ($\Delta\mathrm{AIC} = +70.3$;
+parameter count ($\Delta\mathrm{AIC} = +70.3$, or $+8.9$ rescaled;
 Fig.~\ref{fig:asal_v_constrained}, Table~\ref{tab:fits}).  Both
 models reproduce the time series closely, with $\chi^2/n = 1.37$ for the
 EV RSS and $1.62$ for the EVE RSS over its 33 points.  The elevated joint
@@ -1299,9 +1233,21 @@ sits on the $T_{\min}$ floor.
 
 Figure~\ref{fig:asal_v_constrained}c,d shows the joint (time series +
 profile) $\chi^2$ landscapes for both rheologies.  The combined dataset
-confines $(a,b)$ to a narrow, anti-correlated ellipse in both cases, well
+confines $(a,b)$ to a narrow, anti-correlated ellipse in both cases (correlation
+coefficients of $-0.60$ and $-0.54$), well
 above the $T_{\min}$ floor, with $1\sigma$ ranges of a few per cent
-(Table~\ref{tab:fits}).
+(Table~\ref{tab:fits}), or about three times wider with the errors scaled
+by $\sqrt{\chi^2_r}$.
+
+The diffusion RSS of Section~\ref{sec:foulger_rss}, fitted under the
+same conditions, gives $\kappa = 0.0133$~m$^2$~s$^{-1}$, $b = 0.720$~m and
+$T = 55$~yr, with $\chi^2_r = 8.80$ against 7.93 for the EV RSS
+($\Delta\mathrm{AIC} = +40.2$, or $+5.1$ rescaled; Table~\ref{tab:fits}).  Unlike at Krafla,
+where the far-field stations carry the preference, both Asal datasets
+contribute to it about equally: the diffusion RSS raises $\chi^2$ by 22.3 on
+the time series ($\chi^2/n = 2.05$ against 1.37) and by 17.9 on the profile
+($\chi^2/n = 22.5$ against 21.3).  At Asal, the diffusion RSS fits better than the EVE RSS, and its best fit also lies above the $T_{\min}$
+floor.
 
 \begin{figure*}
   \centering
@@ -1315,7 +1261,9 @@ above the $T_{\min}$ floor, with $1\sigma$ ranges of a few per cent
     velocity profile at $\tau\approx19$~yr in the Somalia reference frame
     (mm~yr$^{-1}$); model curves include the frame shift $V/2$. The dotted
     line marks the topographic rift axis and the dashed line the model
-    centre at $x=+1$~km. Curves: EV RSS (purple) and EVE RSS (navy), each
+    centre at $x=+1$~km. Red triangles mark stations EP00 and DF00,
+    the end points of the baseline in panel (a), which belong to profile 2
+    of \citet[their Fig.~5]{vigny2007twenty}. Curves: EV RSS (purple) and EVE RSS (navy), each
     with one $(a,b)$ shared by both panels. (c, d) Joint $\chi^2$
     landscapes in $(a,b)$ for the EV and EVE RSS, shown as
     $\Delta\chi^2=\chi^2-\chi^2_{\min}$. Contours mark the 68.3, 95.4 and
@@ -1344,7 +1292,7 @@ Numerical visco-elastic simulations meet the same obstacle at their lateral
 boundaries, which must either force the far-field velocity to zero, in
 contradiction with global plate motion models \citep{altamimi2016itrf2014},
 or prescribe the divergence rate that the model is meant to predict
-\citep{hofton1995horizontal,hofton1996post}.
+\citep{lafemina2005geodetic,nooner2009post}.
 
 The RSS removes both requirements because it treats inter-rifting
 deformation as the superposed relaxation of all past intrusions.
@@ -1358,7 +1306,7 @@ steady far-field velocity therefore cannot, on its own, be taken as
 evidence of creep at depth.
 
 This dependence on past intrusions limits where the RSS applies.  Because
-the step response decays only as $1/x$ (Section~\ref{sec:step_selfsimilar}),
+the step response decays only as $1/x$ (Section~\ref{sec:step}),
 the number of intrusions needed to reach the RSS grows linearly with
 distance from the axis, $N \gtrsim 13\,|x|/(aT)$ (Section~\ref{sec:css}).
 The farthest stations used here lie at $0.9\,aT$ at Krafla and $0.6\,aT$
@@ -1370,18 +1318,15 @@ more than about 12 and 8 intrusions, respectively, or about 1100 and
 \subsection{Non-local versus Fickian relaxation}
 \label{sec:disc_nonlocal}
 
-The EV model and the diffusion model of \citet{foulger1992post} differ in
-the order of their governing equation.  The
-Fickian model, $\partial u/\partial t = \kappa\,\partial^2 u/\partial x^2$,
-damps each Fourier mode at the rate $\kappa k^2$; the EV model
-(eq.~\ref{eq:fourier}) damps it at $a|k|$, the Fourier signature of the
-half-Laplacian.  This operator arises from the $1/(x-x')^2$ Stokes kernel
-(\ref{eq:stokes}), through which the half-space transmits stress
-instantaneously, so that every point of the plate starts to move as soon
-as the dike opens.  As a result, the step velocity is a
-Lorentzian with a $1/x$ tail (\ref{eq:stepv_dimless}), against the Gaussian
-decay of the Fickian velocity (\ref{eq:foulger_v_dimless},
-Fig.~\ref{fig:step_selfsimilar}b).
+The contrast between the EV and diffusion models
+(Section~\ref{sec:foulger_step}) lies in how the substrate transmits
+stress.  Through the $1/(x-x')^2$ Stokes kernel (eq.~\ref{eq:stokes}), the
+half-space transmits stress at once to the whole plate, so a distant point
+starts to move at the finite rate $ba/(\pi x)$ as soon as the dike opens.
+In the diffusion model, stress reaches a distant point only by diffusing
+through the plate, and its velocity remains exponentially small until
+$\sqrt{\kappa t}$ approaches its distance from the axis
+(Fig.~\ref{S-fig:step_selfsimilar}b in the Supporting Information).
 
 Despite this difference, the EV decay factor equals an average of Fickian
 decay factors over an effective diffusion time $s$, a relation known as
@@ -1392,33 +1337,34 @@ g_t(s) = \frac{at}{2\sqrt{\pi}}\, s^{-3/2}\,
   \exp\!\left(-\frac{a^2t^2}{4s}\right),
 \label{eq:subordination}
 \end{equation}
-so the EV step displacement (\ref{eq:step}) equals the Fickian profile
+so the EV step displacement (eq.~\ref{eq:step}) equals the Fickian profile
 $(b/2)\,\mathrm{erfc}[x/(2\sqrt{s})]$ averaged over $s$ with the weight
 $g_t(s)$.  We checked this identity numerically to a relative precision
 better than $10^{-7}$.  The weight peaks at $s = (at)^2/6$ but decays only as
 $s^{-3/2}$, so long effective diffusion times contribute substantially, and
-these carry the $1/x$ tail.  The Fickian model retains a single diffusion
+these carry the $1/x$ tail.  The diffusion model retains a single diffusion
 time, $s = \kappa t$, and discards that tail.
 
-The two formulations leave distinct, observable signatures.  The EV
-velocity peak sits at $x = at$ and migrates outward at the constant speed
-$a$, whereas the Fickian peak sits at $x = \sqrt{2\kappa t}$ and
-decelerates as $t^{-1/2}$ (Fig.~\ref{fig:step_selfsimilar}b).  The peak
-passes a station at distance $x$ at $t = x/a$ in the EV model
-but at $t = x^2/(2\kappa)$ in the Fickian model, so its arrival time grows
-linearly with distance in the first case and quadratically in the second.
+The two formulations leave distinct, observable signatures.  The
+velocity peak sits at $x = at$ in the EV model and at $x = \sqrt{2\kappa t}$
+in the diffusion model (Fig.~\ref{S-fig:step_selfsimilar}b). It therefore passes a station at
+distance $x$ at $t = x/a$ in the first and at $t = x^2/(2\kappa)$ in the
+second, so its arrival time grows linearly with distance in one case and
+quadratically in the other.
 The velocity recorded at that station also evolves differently.  In the
 EV model it decreases monotonically from the intrusion, staying nearly
 constant at $ba/(\pi x)$ until $t \approx x/a$ and then falling as
-$1/t^2$.  In the Fickian model it rises from zero to a maximum at
-$t = x^2/(6\kappa)$ before decaying.  In the far
-field, the RSS settles onto the plate velocity $\pm V/2$, while the
-Fickian profile returns to its reference level.  At Krafla, the diffusion
-model refit under the same conditions as the RSS
-(Section~\ref{sec:krafla}) fits the two profiles with $\chi^2_r = 4.90$,
-against 1.61 for the EV RSS.  Its curves peak $\approx50$~km from the axis, whereas the data peak at
-15--21~km, and they return to their reference level within $\sim150$~km.
-Networks that span both the near-rift peak and the far-field plateau,
+$1/t^2$.  In the diffusion model it rises from zero to a maximum at
+$t = x^2/(6\kappa)$ before decaying.
+
+In the RSS, the difference persists in how the two formulations
+approach the far-field plateau $\pm V/2$ (Section~\ref{sec:foulger_rss}).  At
+Krafla (Section~\ref{sec:krafla}), the fitted diffusion RSS reaches its plateau
+within $\sim150$~km, whereas at that distance the EV RSS still exceeds its
+plateau by about a quarter.  Near the axis the two are hard to separate: the
+diffusion curves peak at 24--25~km and the EV curves at 22--24~km, while the data
+peak at 15--21~km.  The far-field stations therefore carry the discrimination,
+and they favour the slow approach of the EV RSS.  Networks that span both the near-rift peak and the far-field plateau,
 or time series at several distances from the axis, are best
 placed to discriminate between the two formulations.
 
@@ -1430,7 +1376,7 @@ At equal $a$, the EVE model departs from the EV model only at short
 wavelengths and early times.  The elastic response of the Maxwell
 half-space saturates the decay rate of modes with $k \gtrsim 1/\ell_M$,
 where $\ell_M$ is the Maxwell length
-(eq.~\ref{eq:maxwell_saturation}), and its
+(Section~\ref{sec:maxwell_model}), and its
 effect fades after a few $\tau_R$.  Its signature is a finite velocity at
 the axis that decays as $e^{-t/\tau_R}$ (eq.~\ref{eq:maxwell_plateau}),
 which in the RSS becomes a velocity jump across the axis
@@ -1448,15 +1394,26 @@ that lie within $\ell_M$.  At Krafla, the observations start
 $3.4\,\tau_R$ after the onset, and only five of 20 and three of 17 stations
 lie within $\ell_M \approx 13$~km of the axis.  Most of the elastic
 contribution has decayed by then, and the data favour the EV RSS only modestly
-($\Delta\mathrm{AIC} = +7.1$).  At Asal, the time series starts at
+($\Delta\mathrm{AIC} = +7.1$, or $+4.4$ rescaled).  At Asal, the time series starts at
 $0.2\,\tau_R$ and the whole velocity profile lies within $\ell_M$.  This
 record samples the window where the two rheologies differ most, and the
-data favour the EV RSS strongly ($\Delta\mathrm{AIC} = +70.3$).
+data favour the EV RSS clearly ($\Delta\mathrm{AIC} = +70.3$, or $+8.9$
+rescaled).
 
 This preference rests on the shared-modulus closure, which ties $\tau_R$
 and $\ell_M$ to $a$ and $H$; a half-space shear modulus different from
-that of the plate would shift both scales.  The choice of rheology also
-matters for the inferred viscosity.  The EVE fits
+that of the plate would shift both scales.  Seismic velocities
+beneath northeast Iceland suggest that the half-space is stiffer than the
+plate. The shear moduli that \citet[][their Fig.~5]{pollitz1996viscosity}
+derived from them increase from about 17~GPa in the upper 4~km and 41~GPa
+down to 12~km, to 53~GPa in the lower crust and 70~GPa in the mantle,
+with a Poisson's ratio of 0.26. Our $E = 40$~GPa and $\nu = 0.25$
+correspond to $\mu = 16$~GPa, the value of their upper 4~km. At fixed $a$,
+a stiffer half-space shortens both $\tau_R$ and $\ell_M$. The EVE response
+then approaches its EV limit, $\ell_M \to 0$, so a stiffer half-space
+would make the two rheologies harder to distinguish.
+
+The choice of rheology also matters for the inferred viscosity.  The EVE fits
 require a larger characteristic velocity than the EV fits, by a factor of
 2.4 at Krafla and 6.9 at Asal (Table~\ref{tab:fits}), which lowers $\eta$ to
 $1.8\times10^{18}$ and $3.1\times10^{18}$~Pa~s at $H = 10$~km and
@@ -1469,36 +1426,6 @@ half-space rheology as much as on the elastic parameters.
 \subsection{Inferred viscosity and model limitations}
 \label{sec:disc_rheology}
 
-The fits constrain the composite parameter $a = EH/[2\eta(1-\nu^2)]$.
-For fixed $E$, the best-fit $a$ maps onto an iso-$a$
-band in the $(H,\eta)$ plane
-(Figs~\ref{fig:rheology_1sigma_krafla} and~\ref{fig:rheology_1sigma_asal}).
-An independent estimate of $H$, for which we take the seismogenic
-thickness, $H \approx 5$--$15$~km in Iceland and the Afar
-\citep{stevens2021tectonic,plasman2017lithospheric,weinstein2017fault},
-turns it into a viscosity.  For the canonical $H = 10$~km, $E = 40$~GPa and
-$\nu = 0.25$, the EV RSS gives $\eta \approx 4.3\times10^{18}$~Pa~s at
-Krafla and $\eta \approx 2.1\times10^{19}$~Pa~s at Asal.  The 1$\sigma$
-ranges from the $\chi^2$ landscapes alone are narrow,
-$[3.7,\,5.1]\times10^{18}$ and $[2.05,\,2.21]\times10^{19}$~Pa~s.  Adding
-an uncertainty on $E$ over $[20,\,80]$~GPa in quadrature widens them to
-$[2.1,\,8.7]\times10^{18}$ and $[1.1,\,4.3]\times10^{19}$~Pa~s, so the
-elastic modulus dominates the error budget.  The Krafla value
-lies below the bound $\eta < 10^{19}$~Pa~s of
-\citet{sigmundsson1991postglacial} and within the post-glacial rebound
-range for Iceland \citep{sigmundsson2010geodetic}, consistent with the hot
-sub-lithospheric mantle of the Iceland plume \citep{holtzman2016questions}.
-The Asal value is five times higher, and higher than estimates for the
-Dabbahu segment of the same rift system.  There, \citet{nooner2009post}
-find $\eta \approx 5\times10^{18}$~Pa~s beneath a 12--14~km elastic layer,
-and \citet{hamling2014insar} find $\eta \approx 10^{18}$--$10^{18.5}$~Pa~s
-beneath a $\sim$21~km elastic layer once magmatic sources are included.  At Asal itself, a thermo-mechanical model of
-the first 6--8~yr after rifting gives a near-axis effective viscosity of
-$0.5$--$1\times10^{18}$~Pa~s \citep[][Fig.~\ref{fig:rheology_1sigma_asal}]{cattin2005numerical},
-well below our estimate.  This is consistent with a near-axis viscosity
-lower than the laterally averaged value that the 25-yr geodetic record
-constrains.
-
 The deformation half-width explains why the profiles constrain $b$ at all
 (Fig.~\ref{fig:css_width}).  With the derived recurrence intervals,
 $aT \approx 149$~km at Krafla and $\approx16$~km at Asal, comparable to the
@@ -1507,20 +1434,82 @@ samples the transition from the near-rift transient to the far-field
 plateau $\pm V/2$, and through $T = b/V$ this transition fixes the
 opening.
 
+The fits constrain the composite parameter $a = EH/[2\eta(1-\nu^2)]$.
+For fixed $E$, the best-fit $a$ maps onto an iso-$a$
+band in the $(H,\eta)$ plane
+(Fig.~\ref{fig:rheology_1sigma}).
+An independent estimate of $H$, for which we take the seismogenic
+thickness, $H \approx 5$--$15$~km in Iceland and the Afar
+\citep{stevens2021tectonic,plasman2017lithospheric,weinstein2017fault},
+turns it into a viscosity.  For the canonical $H = 10$~km, $E = 40$~GPa and
+$\nu = 0.25$, the EV RSS gives $\eta \approx 4.3\times10^{18}$~Pa~s at
+Krafla and $\eta \approx 2.1\times10^{19}$~Pa~s at Asal.  The $1\sigma$
+ranges from the $\chi^2$ landscapes alone are narrow,
+$[3.7,\,5.1]\times10^{18}$ and $[2.05,\,2.21]\times10^{19}$~Pa~s.  Adding
+an uncertainty on $E$ over $[20,\,80]$~GPa in quadrature widens them to
+$[2.1,\,8.7]\times10^{18}$ and $[1.1,\,4.3]\times10^{19}$~Pa~s, so the
+elastic modulus dominates the error budget.
+
+The diffusion model of
+\citet{foulger1992post} does not allow this step from the fitted
+parameter to a viscosity: once its diffusivity
+$\kappa$ is constrained by the data, it still needs a further parameter,
+the channel thickness $h_c$, to constrain the viscosity (dash-dotted curves
+in Fig.~\ref{fig:rheology_1sigma}).
+The extra parameter follows from eq.~(\ref{eq:diffusion}): the fitted
+$\kappa$ fixes $Hh_c/\eta$ rather than $H/\eta$, so each channel thickness
+gives a different curve in the $(H,\eta)$ plane.  At $H = 10$~km and
+$E = 40$~GPa, the Krafla value $\kappa = 0.60$~m$^2$~s$^{-1}$ gives
+$\eta \approx 7\times10^{17}$~Pa~s for $h_c = 1$~km and
+$2\times10^{19}$~Pa~s for $h_c = 30$~km, and the Asal value spans
+$3\times10^{19}$ to $10^{21}$~Pa~s over the same range of $h_c$.  Without an
+independent estimate of $h_c$, the diffusion fit leaves the viscosity
+uncertain by more than an order of magnitude, whereas the EV fit fixes it
+once $H$ and $E$ are given.
+
+The Krafla value
+lies below the bound $\eta < 10^{19}$~Pa~s of
+\citet{sigmundsson1991postglacial}, from post-glacial rebound.
+It also lies within the $10^{17}$--$10^{19}$~Pa~s range of earlier
+geodetic and rebound estimates for Iceland compiled by
+\citet{jones2005crustal}, and within the $10^{18}$--$10^{19}$~Pa~s that
+they inferred independently for the solidus viscosity of the Icelandic lower
+crust from crustal flow, although over Myr rather than decadal timescales.
+\citet{jones2005crustal} point out that, with an elastic layer no thicker
+than the deepest Icelandic earthquakes (about 10~km), such half-space
+viscosities describe the ductile lower crust.
+From the same 1987--1992 GPS displacements, however,
+\citet{pollitz1996viscosity} resolved two layers beneath a 12-km-thick elastic
+crust, a lower crust of $3.3\times10^{19}$~Pa~s over a mantle of
+$3.3\times10^{18}$~Pa~s. Our value is close to their mantle value and an
+order of magnitude below their lower-crust value; a uniform half-space
+cannot separate the two layers.
+The Asal value is five times higher, and higher than estimates for the
+Dabbahu segment of the same rift system.  There, \citet{nooner2009post}
+found $\eta \approx 5\times10^{18}$~Pa~s beneath an elastic layer 12--14~km thick,
+and \citet{hamling2014insar} found $\eta \approx 10^{18.5}$~Pa~s
+beneath an elastic layer 15--30~km thick once magmatic sources are included
+($10^{18}$~Pa~s beneath $\sim$21~km without them).  At Asal itself, a thermo-mechanical model of
+the first 6--8~yr after rifting gave a near-axis effective viscosity of
+$0.5$--$1\times10^{18}$~Pa~s \citep[][Fig.~\ref{fig:rheology_1sigma}b]{cattin2005numerical},
+well below our estimate.  This is consistent with a near-axis viscosity
+lower than the laterally averaged value that the 25-yr geodetic record
+constrains.
+
 Several misfits remain.  At Krafla, the derived
 $T = 89$--$95$~yr is about a third of the $\sim250$~yr between the
-1724--1729 and 1975--1984 crises.  At Asal, the fitted opening
+1724--1729 and 1975--1984 crises, and both the EV and diffusion RSS
+place the velocity peak at 22--25~km from the axis, whereas the data peak
+at 15--21~km.  At Asal, the fitted opening
 $b = 0.67$~m is about a third of the $\approx1.9$~m measured across the
-rift after the 1978 event \citep{ruegg1979geodetic}.  The predicted early
-lengthening rate exceeds the trilateration rate by 27 per cent
-\citep{ruegg1987deformation}, and the profile retains an SW--NE asymmetry
-that a symmetric model cannot produce ($\chi^2/n \approx 21$).  Each misfit
-points to a simplification of the model, which assumes a single,
+rift after the 1978 event \citep{ruegg1979geodetic}, and the profile retains an SW--NE asymmetry
+that a symmetric model cannot produce ($\chi^2/n \approx 21$).  These misfits
+reflect the simplifications of the model, which assumes a single,
 infinitely thin dike in a single elastic plate, symmetry about the axis,
 strictly periodic recurrence and no shallow magmatic source.
 \citet{smittarello2016transient} argue that magma supply rather than
 visco-elastic relaxation controls the post-diking velocity field at Asal.
-At Dabbahu, \citet{hamling2014insar} likewise find that relaxation alone
+At Dabbahu, \citet{hamling2014insar} likewise found that relaxation alone
 cannot reproduce the post-rifting deformation, and that inflation and
 deflation of magma bodies within the rift segment account for a large
 part of the signal.  Our model contains relaxation only, so any contribution from magma supply
@@ -1529,46 +1518,72 @@ independent constraint on the magmatic budget.  The fitted parameters are
 therefore effective values for a symmetric, periodic rift, and the
 viscosities derived from them inherit this simplification.
 
-\begin{figure}
-  \centering
-  \includegraphics[width=\columnwidth]{fig/fig_rheology_1sigma.png}
-  \caption{Rheological trade-off for Krafla, for the EV RSS best-fit
-    $a = 4.99\times10^{-5}$~m~s$^{-1}$ (Section~\ref{sec:krafla}).  The
-    panel shows the iso-$a$ contour in the $(H,\,\eta)$ plane at the
-    best-fit value.  Dark shading propagates the 1$\sigma$ uncertainty on $a$
-    from the joint $\chi^2$ landscape at fixed $E = 40$~GPa; light shading additionally
-    propagates $E$ over $[20,\,80]$~GPa (combined 1$\sigma$ envelope).  The
-    $H = 10$~km dashed line marks the reference plate thickness, and the
-    filled circle with error bar the best fit at that thickness with its
-    1$\sigma$ range at $E=40$~GPa.  Published estimates: dashed boxes,
-    the channel-model viscosities of \citet{foulger1992post} and
-    \citet{heki1993plate} for an elastic layer of 8--30~km (thin-channel
-    viscosities, not directly comparable); open
-    square, \citet{hofton1996post}; open circle with error bar,
-    \citet{wright2012geophysical}, drawn at $H=11$~km for legibility; open
-    triangle, the upper bound $\eta\le10^{19}$~Pa~s of
-    \citet{sigmundsson1991postglacial}.}
-  \label{fig:rheology_1sigma_krafla}
-\end{figure}
+The model also neglects gravity.  For a single dike in an elastic
+layer over a Maxwell half-space, \citet{hofton1995horizontal} found that
+gravitational terms barely change the horizontal surface displacement.
+They argued, however, that gravity becomes significant when the event
+recurs, because the gravitational stresses generated by flow in the
+half-space balance the elastic stresses only over long times.  The RSS is
+this regime: it is the cumulative response to all past intrusions, and its
+upwelling beneath the axis persists at every phase of the cycle
+(Section~\ref{sec:css}).  The viscosities derived here therefore assume
+that gravitational stresses remain small compared with the elastic
+stresses in the plate over the time needed to reach the RSS, an assumption
+we have not tested.
 
-\begin{figure}
+\begin{figure*}
   \centering
-  \includegraphics[width=\columnwidth]{fig/fig_rheology_1sigma_asal.png}
-  \caption{Rheological trade-off for Asal, for the EV RSS best-fit
-    $a = 1.00\times10^{-5}$~m~s$^{-1}$ (Section~\ref{sec:asal}).  The panel
-    shows the iso-$a$ contour in the $(H,\,\eta)$ plane at the best-fit
-    value.  Dark shading propagates the 1$\sigma$ uncertainty on $a$ from the
-    joint $\chi^2$ landscape at fixed $E = 40$~GPa; light shading additionally
-    propagates $E$ over $[20,\,80]$~GPa (combined 1$\sigma$ envelope).  The
-    $H = 10$~km dashed line marks the reference plate thickness; markers show
-    published viscosity estimates: filled diamond, \citealt{nooner2009post}, and
-    star with error bar, \citealt{wright2012geophysical}, both for the Dabbahu
-    segment of the same rift system; orange box, \citealt{cattin2005numerical}:
-    near-axis effective viscosity $\eta = 0.5$--$1\times10^{18}$~Pa~s from a
-    2D thermo-mechanical finite-element model of the first 6--8~yr after
-    rifting at Asal, with $H = 3$--$12$~km from the same study.}
-  \label{fig:rheology_1sigma_asal}
-\end{figure}
+  \includegraphics[width=\textwidth]{fig/fig_rheology_1sigma.png}
+  \caption{Rheological trade-off in the $(H,\,\eta)$ plane for the EV
+    RSS fits at (a)~Krafla, $a = 4.99\times10^{-5}$~m~s$^{-1}$
+    (Section~\ref{sec:krafla}), and (b)~Asal,
+    $a = 1.00\times10^{-5}$~m~s$^{-1}$ (Section~\ref{sec:asal}).  In each
+    panel, the solid curve is the best-fit iso-$a$ contour,
+    $H = 2a\eta(1-\nu^2)/E$ with $E = 40$~GPa and $\nu = 0.25$.  Dark
+    shading spans the $1\sigma$ range of $a$ from the joint $\chi^2$
+    landscape (Table~\ref{tab:fits}) at fixed $E$; light shading spans the
+    same range of $a$ combined with $E \in [20,\,80]$~GPa.  The dashed line
+    marks the reference thickness $H = 10$~km, and the filled circle with
+    error bar the corresponding viscosity and its $1\sigma$ range at
+    $E = 40$~GPa.  Dash-dotted curves: the diffusion RSS fitted to the
+    same data ($\kappa = 0.60$~m$^2$~s$^{-1}$ at Krafla and
+    $0.0133$~m$^2$~s$^{-1}$ at Asal, Table~\ref{tab:fits}), mapped through
+    $\kappa = EHh_c/[\eta(1-\nu^2)]$ (eq.~\ref{eq:diffusion}) at
+    $E = 40$~GPa for channel thicknesses $h_c = 1$, 3, 10 and 30~km; the
+    fitted $\kappa$ fixes $Hh_c/\eta$, so each $h_c$ gives a different
+    curve.  Symbols mark the published viscosity estimates listed in
+    Table~\ref{tab:viscosities}, for Krafla in (a) and for the Afar in (b).}
+  \label{fig:rheology_1sigma}
+\end{figure*}
+
+\begin{table*}
+\centering
+\caption{Published viscosity estimates shown in
+  Fig.~\ref{fig:rheology_1sigma}. $H$ is the elastic-layer thickness
+  assumed or inferred by each study. The estimates of
+  \citet{hofton1996post} and \citet{sigmundsson1991postglacial} are drawn at
+  the reference $H = 10$~km, and the Krafla value of
+  \citet{wright2012geophysical} at $H = 11$~km for legibility.}
+\label{tab:viscosities}
+\footnotesize
+\begin{tabular}{llllc}
+\hline
+Site & Study & Model & $\eta$ (Pa~s) & $H$ (km) \\
+\hline
+Krafla & \citet{foulger1992post} & thin viscous channel ($h_c = 5$--10~km) over a rigid base & $0.3$--$2\times10^{19}$ & 8--30 \\
+       & \citet{heki1993plate} & thin viscous channel, as \citet{foulger1992post} & $0.3$--$2\times10^{18}$ & 8--30 \\
+       & \citet{hofton1996post} & elastic layer over a Maxwell half-space, single event & $1.1\times10^{18}$ & 10 \\
+       & \citet{wright2012geophysical} & review of the two preceding studies & $1$--$3\times10^{18}$ & $\approx10$ \\
+       & \citet{sigmundsson1991postglacial} & post-glacial rebound, upper bound & $\le10^{19}$ & -- \\
+\hline
+Dabbahu, Afar & \citet{nooner2009post} & elastic layer over a visco-elastic half-space, best fit & $5.2\times10^{18}$ & 13.2 \\
+       & \citet{wright2012geophysical} & review, quoting \citet{nooner2009post} & $4.5$--$6.0\times10^{18}$ & 12--15 \\
+       & \citet{hamling2014insar} & visco-elastic relaxation with magmatic sources & $10^{18.5}$ & 15--30 \\
+\hline
+Asal & \citet{cattin2005numerical} & 2D thermo-mechanical finite elements, near-axis, first 6--8~yr & $0.5$--$1\times10^{18}$ & 3--12 \\
+\hline
+\end{tabular}
+\end{table*}
 
 \begin{figure}
   \centering
@@ -1595,9 +1610,9 @@ three.  The $\sim250$~yr gap between the Krafla crises is a single
 estimate from a sparse historical record, dike openings vary within and
 between sequences \citep{thordarson2007volcanism}, and successive dikes
 need not open on the same plane.  To assess these departures, we summed the EV step
-velocities (\ref{eq:stepv}) of many past intrusions whose timing, opening
+velocities (eq.~\ref{eq:stepv}) of many past intrusions whose timing, opening
 and position vary from cycle to cycle, keeping $T = b/V$ on average
-(Appendix~\ref{app:stochastic}).  We considered four cases
+(Supporting Information, Section~\ref{S-sec:stochastic_setup}).  We considered four cases
 (Fig.~\ref{fig:stochastic_css}a--d).  In the first, openings $b_j$ vary
 at random while the interval stays fixed, so that opening and interval
 are uncoupled.  In the second, intervals $T_j$ vary and each opening
@@ -1611,29 +1626,29 @@ within 3 per cent of the far-field velocity $V/2$.  For scatter in $b_j$ or
 $x_j$ alone, linearity fixes the ensemble mean: it equals the RSS for
 $b_j$, and the RSS convolved with the distribution of $x_j$ for $x_j$.
 Scatter in $T_j$ enters non-linearly through the ages of past intrusions,
-but the resulting bias is small at $c_v = 0.30$.  The RSS therefore
+but the resulting bias is small for a coefficient of variation
+$c_v = 0.30$.  The RSS therefore
 describes the typical velocity field of an irregular rift, and the bands
 measure how far a single realisation departs from it.
 
 The three sources of scatter act at different distances from the axis,
-because each station integrates a different set of past intrusions.  Near
+because each station integrates a different set of past intrusions. Near
 the axis, the contribution of an intrusion decays with its age $t$ as
-$1/t^2$ (eq.~\ref{eq:stepv}), so the most recent ones dominate;
-farther out, a station also records the contribution of every intrusion
-younger than about $|x|/a$.  In units of $V/2$, the 10--90 per cent band
-of the uncoupled case (a) reaches 0.46 at $x = 0.3\,aT$ and still 0.20 at $x = 5\,aT$. When openings
-do not match the intervals, the plateau of a single realisation reflects
-the opening rate realised over the last few cycles.  Coupling the openings
-to the intervals (b) removes most of that far-field spread (0.31 at
-$x = 0.3\,aT$, 0.06 at $2\,aT$, 0.01 at $5\,aT$), because the opening
-delivered over any time window then equals $V$ times that window.  Scatter
-in dike position (c) acts only near the axis, where the band reaches 0.62
-of $V/2$, and decays to 0.24 at $x = 0.3\,aT$ and below 0.01 at
-$x = 5\,aT$.
-Far from the axis, a shift of the source by $\sigma_x$ barely changes the
-distance to the station.  Combined, coupled timing and dike position (d)
-give a band of 0.6 at the axis that narrows to 0.18 at $x = aT$ and
-0.02 at $x = 5\,aT$.
+$1/t^2$ (eq.~\ref{eq:stepv}), so the most recent ones dominate; farther
+out, a station also records the contribution of every intrusion younger
+than about $|x|/a$. When openings do not match the intervals (a), the
+plateau of a single realisation reflects the opening rate realised over
+the last few cycles: in units of $V/2$, the 10--90 per cent band reaches
+0.46 at $x = 0.3\,aT$ and still 0.20 at $x = 5\,aT$. Coupling the openings
+to the intervals (b) removes most of this far-field spread, because the
+opening delivered over any time window then equals $V$ times that window;
+the band falls to 0.31 at $x = 0.3\,aT$, 0.06 at $2\,aT$ and 0.01 at
+$5\,aT$. Scatter in dike position (c) acts only near the axis, because far
+from it a shift of the source by $\sigma_x$ barely changes the distance to
+the station; the band reaches 0.62 of $V/2$ at the axis and decays to 0.24
+at $x = 0.3\,aT$ and below 0.01 at $x = 5\,aT$. Combined, coupled timing
+and dike position (d) give a band of 0.6 at the axis that narrows to 0.18
+at $x = aT$ and 0.02 at $x = 5\,aT$.
 
 These results bear directly on the fits of Section~\ref{sec:results}.  Both
 networks lie within one half-width of the axis, $|x| \lesssim 0.9\,aT$ at
@@ -1656,7 +1671,7 @@ for either site.
     realisations; $T = b/V$ on average in every case).  Velocity is
     normalised by $b/T$ and distance by $aT$.  Shaded bands show the
     10th--90th percentile range; coloured lines are ensemble medians; the
-    black dashed line is the deterministic RSS (\ref{eq:vcss}); vertical
+    black dashed line is the deterministic RSS (eq.~\ref{eq:vcss}); vertical
     dashed lines mark $x = \pm aT$.  (a)~Uncoupled: openings $b_j$ random
     ($c_v = 0.30$) with $T$ fixed.  (b)~Intervals $T_j$ random ($c_v = 0.30$)
     with each opening coupled to the preceding interval, $b_j = V T_j$.
@@ -1687,8 +1702,8 @@ segments differ in recurrence history, plate thickness and heat flow.
 Because the only length scale of the model is the local product $aT$, each
 segment generates its own deformation halo, and to the extent that the
 segments respond linearly, the surface velocity is their superposition.
-The 1D model cannot capture along-strike dike propagation or the interaction
-between segments.  Extending the RSS to the full 2D problem requires
+The plane-strain model cannot capture along-strike dike propagation or the
+interaction between segments. Extending the RSS to map view requires
 relaxing the plane-strain approximation while retaining the non-local
 Stokes coupling at the base of the plate.
 
@@ -1708,19 +1723,20 @@ replace it.
 Above a viscous half-space, post-diking relaxation is governed by the
 half-Laplacian, so the velocity peak migrates at the constant speed $a$
 and the profile decays as $1/x$.  The EV solution averages Fickian profiles
-over a heavy-tailed distribution of diffusion times.  The Fickian model of
+over a heavy-tailed distribution of diffusion times.  The diffusion model of
 \citet{foulger1992post} retains a single diffusion time and therefore
-lacks the $1/x$ tail.  Under the same fitting conditions at Krafla, the EV
-RSS fits the two post-rifting profiles with $\chi^2_r = 1.61$, against
-4.90 for the diffusion model.
+lacks the $1/x$ tail.  Under the same fitting conditions at Krafla, with
+recurrence included in both models, the EV RSS fits the two post-rifting
+profiles with $\chi^2_r = 1.61$, against 2.85 for the diffusion model.
 
 A geodetic record can distinguish a Maxwell half-space from a viscous one
 only if it starts within a few relaxation times $\tau_R$ of the intrusion
 and includes stations within $\ell_M = H/(1-\nu) \approx 1.3\,H$ of the
-axis.  The Asal record meets both conditions and strongly favours the
-viscous half-space ($\Delta\mathrm{AIC} = +70.3$).  The Krafla record,
+axis.  The Asal record meets both conditions and clearly favours the
+viscous half-space ($\Delta\mathrm{AIC} = +70.3$, or $+8.9$ with errors
+rescaled to the misfit).  The Krafla record,
 which starts $3.4\,\tau_R$ after the onset, favours it only modestly
-($\Delta\mathrm{AIC} = +7.1$).  The two rheologies imply viscosities that
+($\Delta\mathrm{AIC} = +7.1$, or $+4.4$ rescaled).  The two rheologies imply viscosities that
 differ by up to a factor of seven, so viscosities inferred from
 post-diking geodesy depend on the assumed half-space rheology.
 
@@ -1752,144 +1768,6 @@ text. The analytical model code and inversion scripts are available at
 
 \bibliographystyle{gji}
 \bibliography{refs}
-
-\appendix
-
-\section{Fourier transform of the step initial condition}
-\label{app:step}
-
-The Fourier transform of the initial condition (\ref{eq:IC}) is
-$\hat{u}(k,0) = b\int_{-\infty}^{0}e^{-ikx}\,dx$, which for real $k$ is
-treated in the distributional sense by adding a convergence regulator
-$\varepsilon > 0$:
-\begin{equation*}
-\int_{-\infty}^{0}e^{-ikx}\,dx
-= \lim_{\varepsilon\to 0}\int_{-\infty}^{0}e^{(-ik+\varepsilon)x}\,dx
-= \lim_{\varepsilon\to 0}\frac{1}{\varepsilon - ik}.
-\end{equation*}
-By the Sokhotski--Plemelj theorem \citep{ablowitz2003complex},
-\begin{equation}
-\lim_{\varepsilon\to 0^+}\frac{1}{x \pm i\varepsilon} = \mathcal{P}\left(\frac{1}{x}\right) \mp i\pi\delta(x),
-\label{eq:sokhotski}
-\end{equation}
-where $\mathcal{P}$ denotes the Cauchy principal value. Multiplying numerator
-and denominator by $i$ recasts the regulator as $+i\varepsilon$,
-\begin{equation*}
-\frac{1}{\varepsilon - ik} = \frac{i}{i\varepsilon + k} = \frac{i}{k + i\varepsilon},
-\end{equation*}
-so that (\ref{eq:sokhotski}) applies directly with $x = k$ and the upper sign:
-\begin{align}
-\lim_{\varepsilon\to 0^+}\frac{1}{\varepsilon - ik}
-&= \lim_{\varepsilon\to 0^+}\frac{i}{k + i\varepsilon} \notag\\
-&= i\left[\mathcal{P}\left(\frac{1}{k}\right) - i\pi\delta(k)\right] \notag\\
-&= \pi\delta(k) + \frac{i}{k}, \label{eq:sokhotski_applied}
-\end{align}
-where the principal-value symbol on $1/k$ is dropped, as is standard, since
-it is understood implicitly whenever $1/k$ appears next to a $\delta(k)$
-term. This gives (\ref{eq:IC_FT}).
-
-The inverse transform of the evolved spectrum (\ref{eq:evolved}) splits into
-two contributions, $u(x,t) = I_1 + I_2$. The delta-function term gives a
-constant background $I_1 = b/2$; for $I_2$, the parity of $\sin(kx)/k$
-yields
-\begin{equation}
-I_2 = -\frac{b}{\pi}\int_0^{\infty}\frac{\sin(kx)}{k}\,e^{-akt}\,dk
-    = -\frac{b}{\pi}\arctan\!\left(\frac{x}{at}\right),
-\label{eq:I2}
-\end{equation}
-a standard Dirichlet-type integral. With the complementary arctangent
-identity $\arctan(z)+\arctan(1/z)=\pi/2$, the displacement counted from the
-instant after the intrusion is the step solution (\ref{eq:step}).
-
-\section{Digamma representation of the RSS velocity}
-\label{app:digamma}
-
-Each term of the RSS series (\ref{eq:css_sum}) splits into partial
-fractions,
-\begin{equation*}
-\frac{x}{x^2+a^2(\tau+jT)^2}
-= \frac{1}{2i}\!\left[
-    \frac{1}{a(\tau+jT)-ix} - \frac{1}{a(\tau+jT)+ix}
-  \right].
-\end{equation*}
-Factoring $aT$ from each denominator and substituting into
-(\ref{eq:css_sum}), the sum takes the form of a difference of two Digamma
-series. With the representation $\psi(z) = -\gamma +
-\sum_{j=0}^\infty[1/(j+1) - 1/(j+z)]$ and $z=\tau/T\pm ix/(aT)$, the
-Euler--Mascheroni constant $\gamma$ and the $1/(j+1)$ terms cancel when the
-two conjugate series are differenced. With $Z = \tau/T + ix/(aT)$ and the
-identity $\psi(Z)-\psi(\bar{Z}) = 2i\,\IM\{\psi(Z)\}$, the series reduces to
-(\ref{eq:vcss}).
-
-\section{Correspondence principle for the Maxwell half-space}
-\label{app:correspondence}
-
-For deviatoric stress $\sigma$ and strain $\varepsilon$, the 1D
-constitutive relation of a Maxwell body is
-\begin{equation}
-\dot{\varepsilon} = \frac{\dot{\sigma}}{2\mu_m} + \frac{\sigma}{2\eta}.
-\label{eq:maxwell_constitutive}
-\end{equation}
-Applying the Laplace transform $\tilde{f}(s)=\mathcal{L}\{f(t)\}$ to
-(\ref{eq:maxwell_constitutive}) with zero initial conditions gives
-\begin{equation}
-s\tilde{\varepsilon} = \tilde{\sigma}\!\left(\frac{s}{2\mu_m}+\frac{1}{2\eta}\right).
-\label{eq:laplace_ve}
-\end{equation}
-Solving for stress in terms of the strain rate $s\tilde{\varepsilon}$ gives
-$\tilde{\sigma} = 2\tilde{\eta}(s)\,(s\tilde{\varepsilon})$, with the effective
-viscosity $\tilde{\eta}(s)$ of (\ref{eq:eta_eff}). Laplace-transforming the
-Stokes kernel (\ref{eq:stokes}) and replacing $\eta$ by $\tilde{\eta}(s)$
-gives
-\[
-\tilde{\sigma}_{xz}^{\text{BOT}}(x,s) =
-  \int_{-\infty}^{+\infty}\frac{2\tilde{\eta}(s)}{\pi(x-x')^2}
-  \left[s\tilde{u}(x',s)\right]dx',
-\]
-or, with (\ref{eq:eta_eff}),
-\begin{equation}
-(1+\tau_R s)\,\tilde{\sigma}_{xz}^{\text{BOT}}(x,s) =
-  \int_{-\infty}^{+\infty}\frac{2\eta}{\pi(x-x')^2}
-  \left[s\tilde{u}(x',s)\right]dx'.
-\label{eq:ve_kernel_laplace}
-\end{equation}
-Since multiplication by $s$ in the Laplace domain corresponds to
-$\partial/\partial t$, (\ref{eq:ve_kernel_laplace}) inverts to the
-visco-elastic Stokes kernel (\ref{eq:ve_kernel}).
-
-\section{Numerical evaluation of the EVE integrals}
-\label{app:numerics}
-
-The EVE step integrals (\ref{eq:maxwell_step}) and (\ref{eq:maxwell_vel})
-are evaluated with adaptive Gauss--Kronrod quadrature
-\citep{laurie1997calculation}, with integration breakpoints at the
-successive zeros of $\sin(kx)$, $k = n\pi/x$ ($n = 1,2,\ldots$), which
-partition the oscillatory integrand into well-behaved sub-intervals. The
-upper truncation wavenumber is set adaptively so that the exponential factor
-is negligible at the cutoff.
-
-The EVE RSS integrals (\ref{eq:maxwell_css_v}) and (\ref{eq:maxwell_css_u})
-contain factors that tend to finite, non-zero limits as $k\to\infty$, so
-their integrands decay slowly. For the fits of Section~\ref{sec:results},
-the large-$k$ limit of each integrand is subtracted and integrated in closed
-form with the Dirichlet integral, which also gives the axis jump
-(\ref{eq:maxwell_rss_jump}). The remainder decays as $1/k^2$ on the scale
-$k \sim 1/(a\tau_R)$ and is integrated with the same segmented quadrature
-up to the fixed cutoff $10^4/(a\tau_R)$.
-
-\section{Stochastic recurrence experiments}
-\label{app:stochastic}
-
-Each realisation of Section~\ref{sec:disc_stochastic} sums the EV step
-velocities (\ref{eq:stepv}) of 300 past intrusions and is evaluated at
-phase $\tau/T = 0.5$; each case comprises 500 realisations.  Intervals
-$T_j$ and openings $b_j$ follow Normal distributions with coefficient of
-variation $c_v = 0.30$, truncated at 5 per cent of the mean.  Dike
-positions $x_j$ follow a Normal distribution of standard deviation
-$\sigma_x = 0.1\,aT$; a uniform distribution with the same standard
-deviation gives 10--90 per cent bands within 10 per cent of the Normal
-case.
-
 
 \label{lastpage}
 \end{document}

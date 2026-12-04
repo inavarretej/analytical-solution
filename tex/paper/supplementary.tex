@@ -1,0 +1,742 @@
+% Supporting Information for paper.tex
+% Cross-references to the main text use the prefix M- (xr-hyper reads paper.aux).
+% Build order: paper -> supplementary -> paper (each reads the other's .aux).
+\documentclass[extra]{gji}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\graphicspath{{../../}}
+\usepackage{booktabs}
+\usepackage{xr-hyper}
+\makeatletter
+\newcommand*{\addFileDependency}[1]{% tells latexmk (and Overleaf) about #1
+  \typeout{(#1)}\@addtofilelist{#1}\IfFileExists{#1}{}{\typeout{No file #1.}}}
+\makeatother
+\newcommand*{\myexternaldocument}[2][]{%
+  \externaldocument[#1]{#2}\addFileDependency{#2.tex}\addFileDependency{#2.aux}}
+\myexternaldocument[M-]{paper}
+\usepackage[colorlinks=true, allcolors=blue]{hyperref}
+% gji_extra.sty embeds natbib but omits \citealt — add it here
+\makeatletter
+\DeclareRobustCommand\citealt
+   {\begingroup\NAT@swafalse\def\NAT@ctype{0}\NAT@parfalse\NAT@citetp}
+\makeatother
+\usepackage{lineno}
+\linenumbers
+\usepackage{xcolor}
+\newcommand{\IM}{\mathrm{Im}}
+
+% S-numbering for sections, equations and figures
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\theequation}{S\arabic{equation}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thetable}{S\arabic{table}}
+
+% ====================================================================
+\title[Navarrete, Olive \& Calais -- Supporting Information]
+  {Supporting Information for ``On distributed deformation between
+  rifting events''}
+
+\author[Navarrete, Olive \& Calais]
+  {Iv\'an Navarrete$^1$, Jean-Arthur Olive$^1$, Eric Calais $^1$ \\
+  $^1$Laboratoire de G\'eologie, \'Ecole Normale Sup\'erieure,
+  PSL Research University, Paris, France
+  }
+
+\date{}
+\pagerange{\pageref{firstpage}--\pageref{lastpage}}
+\pubyear{\the\year{}}
+
+% ====================================================================
+\begin{document}
+\label{firstpage}
+\maketitle
+
+Equation, section and figure numbers without the prefix S refer to the
+main text.
+
+% ====================================================================
+\section{Fourier transform of the EV step initial condition}
+\label{sec:ev_step_ft}
+
+This section derives the Fourier transform (eq.~\ref{M-eq:IC_FT}) of the step initial condition and the inverse transform that gives the EV step response of Section~\ref{M-sec:step} of the main text.
+
+The Fourier transform of the initial condition (eq.~\ref{M-eq:IC}) is
+$\hat{u}(k,0) = b\int_{-\infty}^{0}e^{-ikx}\,dx$, which for real $k$ is
+treated in the distributional sense by adding a convergence regulator
+$\varepsilon > 0$:
+\begin{equation*}
+\int_{-\infty}^{0}e^{-ikx}\,dx
+= \lim_{\varepsilon\to 0}\int_{-\infty}^{0}e^{(-ik+\varepsilon)x}\,dx
+= \lim_{\varepsilon\to 0}\frac{1}{\varepsilon - ik}.
+\end{equation*}
+By the Sokhotski--Plemelj theorem \citep{ablowitz2003complex},
+\begin{equation}
+\lim_{\varepsilon\to 0^+}\frac{1}{x \pm i\varepsilon} = \mathcal{P}\left(\frac{1}{x}\right) \mp i\pi\delta(x),
+\label{eq:sokhotski}
+\end{equation}
+where $\mathcal{P}$ denotes the Cauchy principal value. Multiplying numerator
+and denominator by $i$ recasts the regulator as $+i\varepsilon$,
+\begin{equation*}
+\frac{1}{\varepsilon - ik} = \frac{i}{i\varepsilon + k} = \frac{i}{k + i\varepsilon},
+\end{equation*}
+so that eq.~(\ref{eq:sokhotski}) applies directly with $x = k$ and the upper sign:
+\begin{align}
+\lim_{\varepsilon\to 0^+}\frac{1}{\varepsilon - ik}
+&= \lim_{\varepsilon\to 0^+}\frac{i}{k + i\varepsilon} \notag\\
+&= i\left[\mathcal{P}\left(\frac{1}{k}\right) - i\pi\delta(k)\right] \notag\\
+&= \pi\delta(k) + \frac{i}{k}, \label{eq:sokhotski_applied}
+\end{align}
+where, as usual, $1/k$ denotes its principal value. This gives eq.~(\ref{M-eq:IC_FT}).
+
+The inverse transform of the evolved spectrum (eq.~\ref{M-eq:evolved}) splits into
+two contributions, $u(x,t) = I_1 + I_2$. The delta-function term gives a
+constant background $I_1 = b/2$; for $I_2$, the parity of $\sin(kx)/k$
+yields
+\begin{equation}
+I_2 = -\frac{b}{\pi}\int_0^{\infty}\frac{\sin(kx)}{k}\,e^{-akt}\,dk
+    = -\frac{b}{\pi}\arctan\!\left(\frac{x}{at}\right),
+\label{eq:I2}
+\end{equation}
+a standard Dirichlet-type integral. With the complementary arctangent
+identity $\arctan(z)+\arctan(1/z)=\pi/2$, the displacement counted from the
+instant after the intrusion is the step solution (eq.~\ref{M-eq:step}).
+
+% ====================================================================
+\section{Self-similarity of the step response}
+\label{sec:step_selfsimilar}
+
+This section shows that the EV and diffusion step responses of
+Sections~\ref{M-sec:step} and~\ref{M-sec:foulger_step} of the main text each
+collapse onto a single curve, and compares the shapes of their tails.
+
+Both the displacement (eq.~\ref{M-eq:step}) and velocity (eq.~\ref{M-eq:stepv}) of
+the EV step response (Section~\ref{M-sec:step} of the main text) depend on
+$x$ and $t$ only through the self-similarity variable $\xi := x/(at)$, which
+measures distance in units of the velocity-peak position $at$. Dividing
+$u_{\text{STEP}}$ by $b$ and $v_{\text{STEP}}$ by $b/t$ collapses both onto
+universal curves, independent of $E$, $H$, $\eta$, or $b$:
+\begin{equation}
+\frac{u_{\text{STEP}}}{b} = \frac{1}{\pi}\arctan\!\left(\frac{1}{\xi}\right),
+\label{eq:step_dimless}
+\end{equation}
+\begin{equation}
+\frac{t\,v_{\text{STEP}}}{b} = \frac{1}{\pi}\,\frac{\xi}{1+\xi^2}.
+\label{eq:stepv_dimless}
+\end{equation}
+
+Figure~\ref{fig:step_selfsimilar}a plots the displacement collapse
+(eq.~\ref{eq:step_dimless}) directly, alongside the diffusion model of
+\citet{foulger1992post}: writing its step displacement
+(eq.~\ref{M-eq:foulger_step}) as $u_{\text{STEP}}^{\text{DIF}}/b = \tfrac{1}{2}\,\mathrm{erfc}(\xi_F/2)$ in
+terms of its own self-similarity variable $\xi_F := x/\sqrt{\kappa t}$,
+both curves are shown for $\xi>0$ only. This isolates the decay of the
+tails, a power law for EV and a Gaussian for the diffusion model, without reference
+to any particular parameter.
+
+The same collapse applies to the velocity (eq.~\ref{eq:stepv_dimless}).
+Differentiating $u_{\text{STEP}}^{\text{DIF}}/b$ in $t$ gives the velocity
+collapse of the diffusion model:
+\begin{equation}
+\frac{t\,v_{\text{STEP}}^{\text{DIF}}}{b} = \frac{\xi_F}{4\sqrt{\pi}}\,
+  e^{-\xi_F^2/4}.
+\label{eq:foulger_v_dimless}
+\end{equation}
+Figure~\ref{fig:step_selfsimilar}b plots eqs~(\ref{eq:stepv_dimless}) and
+(\ref{eq:foulger_v_dimless}) together: the EV velocity decays as the power law $\xi^{-1}$,
+a straight line on logarithmic axes, while the diffusion velocity decays as
+the far steeper $\xi_F\,e^{-\xi_F^2/4}$. Because $\xi$ and $\xi_F$ scale
+distance by different lengths, $at$ and $\sqrt{\kappa t}$, the horizontal
+offset between the two curves carries no physical meaning; only the shapes
+of the tails can be compared.
+\begin{figure}
+  \centering
+  \includegraphics[width=\columnwidth]{fig/fig_step_selfsimilar_raw.png}
+  \caption{Self-similarity collapse of the step response in the EV model
+    and in the diffusion model of \citet{foulger1992post}, each plotted against
+    its own self-similarity variable ($\xi = x/(at)$ for EV,
+    $\xi_F = x/\sqrt{\kappa t}$ for the diffusion model) for $\xi>0$. Both models start
+    from the same opening $b$, so both displacements equal $b/2$ at the
+    rift axis; neither curve is rescaled to a common length.
+    (a)~Displacement $u/b$: EV (eq.~\ref{eq:step_dimless}) and diffusion model
+    $\tfrac{1}{2}\mathrm{erfc}(\xi_F/2)$.
+    (b)~Velocity $t\,v/b$: EV (eq.~\ref{eq:stepv_dimless}) and diffusion model
+    (eq.~\ref{eq:foulger_v_dimless}).
+    In both panels the dotted guide marks the $\xi^{-1}$ power-law slope
+    the EV curve approaches; the diffusion curves instead decay as a
+    Gaussian.}
+  \label{fig:step_selfsimilar}
+\end{figure}
+
+% ====================================================================
+\section{Digamma representation of the RSS velocity}
+\label{sec:digamma}
+
+This section sums the EV RSS series (eq.~\ref{M-eq:css_sum}) of Section~\ref{M-sec:css} of the main text into the closed form (eq.~\ref{M-eq:vcss}).
+
+Each term of the RSS series (eq.~\ref{M-eq:css_sum}) splits into partial
+fractions,
+\begin{equation*}
+\frac{x}{x^2+a^2(\tau+jT)^2}
+= \frac{1}{2i}\!\left[
+    \frac{1}{a(\tau+jT)-ix} - \frac{1}{a(\tau+jT)+ix}
+  \right].
+\end{equation*}
+Factoring $aT$ from each denominator and substituting into
+(\ref{M-eq:css_sum}), the sum takes the form of a difference of two Digamma
+series. With the representation $\psi(z) = -\gamma +
+\sum_{j=0}^\infty[1/(j+1) - 1/(j+z)]$ and $z=\tau/T\pm ix/(aT)$, the
+Euler--Mascheroni constant $\gamma$ and the $1/(j+1)$ terms cancel when the
+two conjugate series are differenced. With $Z = \tau/T + ix/(aT)$ and the
+identity $\psi(Z)-\psi(\bar{Z}) = 2i\,\IM\{\psi(Z)\}$, the series reduces to
+eq.~(\ref{M-eq:vcss}).
+
+% ====================================================================
+\section{Derivation of the diffusion RSS}
+\label{sec:foulger_rss_derivation}
+
+This section derives the RSS of the diffusion model of
+\citet{foulger1992post} stated in Section~\ref{M-sec:foulger_rss} of the
+main text. It uses only the linearity of the diffusion equation
+(eq.~\ref{M-eq:diffusion}) and the step solutions (eqs~\ref{M-eq:foulger_step} and
+\ref{M-eq:foulger_stepv}). We take $x>0$; both the velocity and the
+displacement are odd in $x$.
+
+\subsection{Direct sum}
+
+With intrusions every $T=b/V$, the latest a time $\tau\in(0,T)$ ago, the
+$j$-th past intrusion has age $\tau+jT$. Superposing the step velocities
+gives eq.~(\ref{M-eq:foulger_rss_sum}), the velocity counterpart of the
+displacement sum of \citet[their eq.~4]{heki1993plate}. The displacement
+sum itself diverges, because each term tends to $b/2$ as $j\to\infty$, and
+\citet{heki1993plate} noted that it is meaningful only as a difference
+between two epochs. Measuring the displacement from the most recent
+intrusion removes the divergence. Since
+$u_{\text{STEP}}^{\text{DIF}}(x,0^+)=0$,
+\begin{equation}
+u_{\text{RSS}}^{\text{DIF}}(x,\tau)
+  = \sum_{j=0}^{\infty}\left[u_{\text{STEP}}^{\text{DIF}}(x,\tau+jT)
+  - u_{\text{STEP}}^{\text{DIF}}(x,jT)\right],
+\label{eq:foulger_rss_udiff}
+\end{equation}
+whose $j$-th term equals $\int_0^\tau v_{\text{STEP}}^{\text{DIF}}(x,s+jT)\,ds$
+and is of order $j^{-3/2}$, so the series converges.
+
+\subsection{Conservation and far field}
+
+At $\tau=T^-$, the sum (eq.~\ref{eq:foulger_rss_udiff}) telescopes:
+\begin{equation}
+u_{\text{RSS}}^{\text{DIF}}(x,T^-)
+  = \lim_{N\to\infty}u_{\text{STEP}}^{\text{DIF}}\!\left(x,(N+1)T\right)
+  = \frac{b}{2}, \qquad \forall\,x>0 .
+\end{equation}
+This uses only $u_{\text{STEP}}^{\text{DIF}}(x,0^+)=0$ and
+$u_{\text{STEP}}^{\text{DIF}}(x,\infty)=b/2$, which the EV step
+(eq.~\ref{M-eq:step}) shares. For $x\gg\sqrt{\kappa T}$, many terms of
+eq.~(\ref{M-eq:foulger_rss_sum}) contribute and vary slowly with $j$, so the
+sum tends to the Riemann integral
+$T^{-1}\int_0^\infty v_{\text{STEP}}^{\text{DIF}}(x,t)\,dt = b/(2T) = V/2$.
+
+\subsection{Integral form}
+
+The step velocity (eq.~\ref{M-eq:foulger_stepv}) has the Fourier
+representation
+\begin{equation}
+\frac{x}{4\sqrt{\pi\kappa}}\,t^{-3/2}\,e^{-x^2/(4\kappa t)}
+  = \frac{\kappa}{\pi}\int_0^\infty k\sin(kx)\,e^{-\kappa k^2 t}\,dk ,
+\label{eq:gauss_identity}
+\end{equation}
+so each past intrusion contributes a factor $e^{-\kappa k^2 jT}$ to the
+integrand. The sum and the integral can be exchanged because, with
+$|\sin kx|\le kx$, the $j$-th integral of absolute values is of order
+$(\tau+jT)^{-3/2}$. The geometric sum
+$\sum_{j\ge0}e^{-\kappa k^2jT} = (1-e^{-\kappa k^2T})^{-1}$ then gives
+eq.~(\ref{M-eq:foulger_rss_v}). Its integrand tends to $x/(\kappa T)$ as
+$k\to0$ and decays as a Gaussian for $\tau>0$. In the same way,
+$u_{\text{STEP}}^{\text{DIF}}(x,t) = (b/\pi)\int_0^\infty
+k^{-1}\sin(kx)\,(1-e^{-\kappa k^2t})\,dk$ turns
+eq.~(\ref{eq:foulger_rss_udiff}) into eq.~(\ref{M-eq:foulger_rss_u}). The
+displacement between two phases $\tau_i<\tau_f$ of a cycle, which is what
+a geodetic profile measures, is
+\begin{equation}
+u_{\text{RSS}}^{\text{DIF}}(x,\tau_f)-u_{\text{RSS}}^{\text{DIF}}(x,\tau_i)
+  = \frac{b}{\pi}\int_0^\infty\frac{\sin(kx)}{k}\,
+    \frac{e^{-\kappa k^2\tau_i}-e^{-\kappa k^2\tau_f}}{1-e^{-\kappa k^2T}}\,dk .
+\end{equation}
+
+\subsection{Comparison with the Digamma form of the EV RSS}
+
+With $y = k\sqrt{\kappa T}$, $s=y^2$, $\theta=\tau/T$ and
+$X=x/\sqrt{\kappa T}$, eq.~(\ref{M-eq:foulger_rss_v}) becomes
+\begin{equation}
+v_{\text{RSS}}^{\text{DIF}} = \frac{b}{2\pi T}\int_0^\infty
+  \frac{\sin(X\sqrt{s})\,e^{-\theta s}}{1-e^{-s}}\,ds ,
+\end{equation}
+whereas Gauss's integral representation of the Digamma function gives the
+EV RSS (eq.~\ref{M-eq:vcss}) as
+\begin{equation}
+\IM\,\psi(\theta+iX_{\text{EV}}) = \int_0^\infty
+  \frac{\sin(X_{\text{EV}}\,s)\,e^{-\theta s}}{1-e^{-s}}\,ds,
+  \qquad X_{\text{EV}} = \frac{x}{aT}.
+\end{equation}
+The two integrals differ only in $\sin(X\sqrt{s})$ against
+$\sin(X_{\text{EV}}s)$. In the EV integral the sine and the exponential
+combine into $e^{-(\theta+iX_{\text{EV}})s}$, so the result depends only on
+$\theta+iX_{\text{EV}}$, which defines $\psi$. In the diffusion integral
+$\sqrt{s}$ and $s$ cannot combine into a single exponent. We found no
+reduction of the diffusion RSS to a standard special function, although
+we have not proved that none exists.
+
+The forward models used in the fits evaluate the direct sum
+(eq.~\ref{M-eq:foulger_rss_sum}) and the differences of
+eq.~(\ref{eq:foulger_rss_udiff}), with the first terms summed explicitly and
+the tail in closed form. We checked the integral forms against the direct
+sum numerically.
+
+% ====================================================================
+\section{Derivation of the EVE solutions}
+\label{sec:eve_derivation}
+
+This section derives the solutions of the elastic--visco-elastic (EVE)
+model stated in Section~\ref{M-sec:eve_model} of the main text, gives
+their interior velocity fields and the figures of those fields, and
+justifies the closure used for $\tau_R$. The
+half-space is a Maxwell body of viscosity $\eta$ and shear modulus $\mu_m$,
+with relaxation time $\tau_R := \eta/\mu_m$, and it is incompressible, so
+only its shear response relaxes.
+
+\subsection{Correspondence principle and the visco-elastic Stokes kernel}
+\label{sec:correspondence}
+
+For deviatoric stress $\sigma$ and strain $\varepsilon$, the 1D
+constitutive relation of a Maxwell body, a Hookean spring and a Newtonian
+dashpot in series, is
+\begin{equation}
+\dot{\varepsilon} = \frac{\dot{\sigma}}{2\mu_m} + \frac{\sigma}{2\eta}.
+\label{eq:maxwell_constitutive}
+\end{equation}
+Applying the Laplace transform $\tilde{f}(s)=\mathcal{L}\{f(t)\}$ to
+(\ref{eq:maxwell_constitutive}) with zero initial conditions gives
+\begin{equation}
+s\tilde{\varepsilon} = \tilde{\sigma}\!\left(\frac{s}{2\mu_m}+\frac{1}{2\eta}\right).
+\label{eq:laplace_ve}
+\end{equation}
+Solving for stress in terms of the strain rate $s\tilde{\varepsilon}$ gives
+$\tilde{\sigma} = 2\tilde{\eta}(s)\,(s\tilde{\varepsilon})$, with the
+effective viscosity
+\begin{equation}
+\tilde{\eta}(s) = \frac{1}{s/\mu_m + 1/\eta} = \frac{\eta}{1+\tau_R s}.
+\label{eq:eta_eff}
+\end{equation}
+At $s\to0$ (long times) $\tilde{\eta}(s)\to\eta$, recovering the bare
+Newtonian dashpot; at $s\to\infty$ (short times) $\tilde{\eta}(s)\,s\to\mu_m$,
+recovering the purely elastic response of the spring.
+
+Because the half-space is incompressible, its volumetric response does not
+enter, and in the Laplace domain it obeys the Stokes equations for the
+velocity $s\tilde{u}$ with the spatially uniform viscosity $\tilde{\eta}(s)$.
+This is the elastic--visco-elastic correspondence principle
+\citep{hetland2005postseismic,barbot2010unified}. Laplace-transforming the
+Stokes kernel (eq.~\ref{M-eq:stokes}) and replacing $\eta$ by
+$\tilde{\eta}(s)$ gives
+\[
+\tilde{\sigma}_{xz}^{\text{BOT}}(x,s) =
+  \int_{-\infty}^{+\infty}\frac{2\tilde{\eta}(s)}{\pi(x-x')^2}
+  \left[s\tilde{u}(x',s)\right]dx',
+\]
+or, with (\ref{eq:eta_eff}),
+\begin{equation}
+(1+\tau_R s)\,\tilde{\sigma}_{xz}^{\text{BOT}}(x,s) =
+  \int_{-\infty}^{+\infty}\frac{2\eta}{\pi(x-x')^2}
+  \left[s\tilde{u}(x',s)\right]dx'.
+\label{eq:ve_kernel_laplace}
+\end{equation}
+Since multiplication by $s$ in the Laplace domain corresponds to
+$\partial/\partial t$, eq.~(\ref{eq:ve_kernel_laplace}) inverts to the
+visco-elastic Stokes kernel
+\begin{equation}
+\sigma_{xz}^{\text{BOT}} + \tau_R\frac{\partial\sigma_{xz}^{\text{BOT}}}{\partial t}
+= \int_{-\infty}^{+\infty}\frac{2\eta}{\pi(x-x')^2}
+  \frac{\partial u(x',t)}{\partial t}\,dx'.
+\label{eq:ve_kernel}
+\end{equation}
+In the limit $\tau_R\to 0$, eq.~(\ref{eq:ve_kernel}) reduces to the EV
+Stokes kernel (eq.~\ref{M-eq:stokes}).
+
+\subsection{Governing equation in Fourier space}
+\label{sec:eve_fourier}
+
+The equilibrium eq.~(\ref{M-eq:equil}) expresses the basal traction in terms
+of the plate displacement:
+\begin{equation}
+\sigma_{xz}^{\text{BOT}} = -\frac{EH}{1-\nu^2}\frac{\partial^2 u}{\partial x^2}.
+\label{eq:sigma_from_equil}
+\end{equation}
+Substituting (\ref{eq:sigma_from_equil}) and its time derivative into
+(\ref{eq:ve_kernel}), then applying the spatial Fourier transform
+using (\ref{M-eq:stokes_FT}):
+\begin{equation}
+\frac{EH}{1-\nu^2}k^2\hat{u}
++ \tau_R\frac{EH}{1-\nu^2}k^2\frac{\partial\hat{u}}{\partial t}
+= -2\eta|k|\frac{\partial\hat{u}}{\partial t}.
+\label{eq:maxwell_fourier_pre}
+\end{equation}
+Dividing by $2\eta$, using (\ref{M-eq:a}), and collecting
+$\partial\hat{u}/\partial t$ terms gives the visco-elastic analogue of
+eq.~(\ref{M-eq:fourier}):
+\begin{equation}
+\frac{\partial\hat{u}}{\partial t}
+= -\left(\frac{a|k|}{1+\tau_R a|k|}\right)\hat{u} = -\alpha(k)\,\hat{u},
+\label{eq:maxwell_fourier}
+\end{equation}
+with $\alpha(k)$ the EVE decay rate of eq.~(\ref{M-eq:alpha_k}).
+
+\subsection{Step response}
+\label{sec:eve_step_derivation}
+
+Equation~(\ref{eq:maxwell_fourier}) is separable in $k$, yielding a decaying
+exponential for each wavenumber:
+\begin{equation}
+\hat{u}(k,t) = \hat{u}(k,0)\exp\!\left(-\frac{a|k|}{1+\tau_R a|k|}\,t\right).
+\label{eq:maxwell_fourier_sol}
+\end{equation}
+Applying the transformed Heaviside initial condition (\ref{M-eq:IC_FT}):
+\begin{equation}
+\hat{u}(k,t) = b\pi\delta(k)
+  + \frac{ib}{k}\exp\!\left(-\frac{a|k|}{1+\tau_R a|k|}\,t\right).
+\label{eq:maxwell_IC_evolved}
+\end{equation}
+Taking the inverse Fourier transform and following the same parity argument
+as for the EV step (Section~\ref{sec:ev_step_ft}) gives the
+EVE step displacement (eq.~\ref{M-eq:maxwell_step}). Unlike the EV case, the
+rational exponent prevents the closed-form Dirichlet evaluation, so the
+result remains an integral over $k$. Differentiating
+(\ref{M-eq:maxwell_step}) with respect to $t$ gives the surface velocity
+(eq.~\ref{M-eq:maxwell_vel}).
+
+The near-axis velocity follows in closed form. For $k \gg 1/(a\tau_R)$, the
+integrand of eq.~(\ref{M-eq:maxwell_vel}) reduces to
+$\sin(kx)\,e^{-t/\tau_R}/(\tau_R k)$, and these wavenumbers control the
+velocity as $x \to 0$. The Dirichlet integral
+$\int_0^\infty \sin(kx)/k\,dk = \pi/2$ ($x>0$) then gives the plateau
+$v_{\text{STEP}}^{\text{EVE}}(x\to0^+,t) = b\,e^{-t/\tau_R}/(2\tau_R)$,
+eq.~(\ref{M-eq:maxwell_plateau}).
+
+\subsection{Asymptotic regimes}
+\label{sec:eve_asymptotics}
+
+The exponent in eq.~(\ref{M-eq:maxwell_step}) reveals two physically
+distinct regimes. In the long-wavelength limit ($k\to 0$), which dominates
+at late times, $1+\tau_R ak \approx 1$ and the exponential reduces to
+$\exp(-akt)$, recovering the EV Dirichlet integral of
+Section~\ref{M-sec:step}. The elastic memory of the half-space fades at
+large distances and late times, and the model converges to the Newtonian
+viscous limit. In the short-wavelength limit ($k\to\infty$), which
+controls the near field, $1+\tau_R ak \approx \tau_R ak$ and the exponent
+saturates:
+\begin{equation}
+\lim_{k\to\infty}\left(-\frac{akt}{1+\tau_R ak}\right) = -\frac{t}{\tau_R}.
+\label{eq:maxwell_saturation}
+\end{equation}
+The saturation applies to wavenumbers $k \gtrsim 1/\ell_M$, where
+$\ell_M = a\tau_R$ is the Maxwell length
+(Section~\ref{M-sec:maxwell_model}). At early times $t\ll\tau_R$, the
+exponential is close to unity at all wavenumbers, so the displacement
+remains close to the initial step. For $t\sim\tau_R$, near-field
+deformation decays exponentially at the fixed rate $1/\tau_R$, the Maxwell
+relaxation rate of the half-space, independent of the plate. The EVE model
+therefore delays the near-field response relative to the EV model: next to
+the axis, the displacement tends to $(b/2)(1-e^{-t/\tau_R})$ instead of
+reaching $b/2$ at once, and its rate is the finite axial velocity of
+eq.~(\ref{M-eq:maxwell_plateau}), the elastic rebound of the main text.
+The EVE step response converges to the EV one at $t\gg\tau_R$.
+
+
+\subsection{Interior velocity field}
+\label{sec:eve_interior}
+
+In the Laplace domain, the incompressible Maxwell half-space obeys the
+Stokes equations for the velocity with the spatially uniform viscosity
+$\tilde{\eta}(s)$ (Section~\ref{sec:correspondence}), under the same
+boundary conditions as in the EV model. For a homogeneous half-space, the
+velocity field that matches a prescribed surface velocity does not depend
+on the viscosity, so the map from surface to interior velocity is the same
+for every $s$, and therefore at every instant. The elastic memory enters
+the stresses and the pressure, but not this map, and the Poisson-kernel
+convolution (eq.~\ref{M-eq:halfspace_kernel}) holds with
+$v_s = v_{\text{STEP}}^{\text{EVE}}$.
+
+Both EVE surface velocities have the form
+$v_s(x) = \int_0^\infty A(k)\sin(kx)\,dk$, with
+$A(k) = (ba/\pi)\,e^{-\alpha(k)t}/(1+\tau_R ak)$ for the step response
+(eq.~\ref{M-eq:maxwell_vel}). Substituting this form into
+(\ref{M-eq:halfspace_kernel}) and expanding
+$\sin[k(x-z\tan\theta)]$, the terms odd in $\theta$ vanish. With
+$q = kz \ge 0$ and the substitution $\varsigma = \tan\theta$, the two
+remaining angular integrals reduce to the Fourier transforms of
+$\varsigma^2/(1+\varsigma^2)^2$ and $\varsigma/(1+\varsigma^2)^2$:
+\begin{equation}
+\frac{2}{\pi}\int_{-\pi/2}^{\pi/2}\sin^2\theta\,\cos(q\tan\theta)\,d\theta
+  = (1-q)\,e^{-q}, \qquad
+\frac{2}{\pi}\int_{-\pi/2}^{\pi/2}\sin\theta\cos\theta\,\sin(q\tan\theta)\,d\theta
+  = q\,e^{-q}.
+\label{eq:poisson_identities}
+\end{equation}
+Exchanging the $\theta$ and $k$ integrals therefore gives
+\begin{equation}
+v_x(x,z) = \int_0^\infty A(k)\,\sin(kx)\,(1-kz)\,e^{-kz}\,dk, \qquad
+v_z(x,z) = -\int_0^\infty A(k)\,\cos(kx)\,kz\,e^{-kz}\,dk,
+\label{eq:interior_kform}
+\end{equation}
+for both EVE surface velocities. For the step response it reads
+\begin{equation}
+\begin{split}
+v_x(x,z,t) &= \frac{b a}{\pi}\int_0^{\infty}
+  \frac{\sin(kx)\,(1-kz)\,e^{-kz}}{1+\tau_R ak}\,
+  e^{-akt/(1+\tau_R ak)}\,dk, \\
+v_z(x,z,t) &= -\frac{b a}{\pi}\int_0^{\infty}
+  \frac{\cos(kx)\,kz\,e^{-kz}}{1+\tau_R ak}\,
+  e^{-akt/(1+\tau_R ak)}\,dk.
+\end{split}
+\label{eq:maxwell_interior}
+\end{equation}
+Each wavenumber keeps its surface amplitude from eq.~(\ref{M-eq:maxwell_vel})
+and decays with depth as in a viscous half-space.  At $z=0$,
+eq.~(\ref{eq:maxwell_interior}) returns eq.~(\ref{M-eq:maxwell_vel}) and $v_z=0$.  The
+factor $e^{-kz}$ removes the wavenumbers $k\gg1/z$ that carry the plateau
+(eq.~\ref{M-eq:maxwell_plateau}), so $v_x$ is continuous across the axis at any
+depth $z>0$ and the velocity jump is confined to the surface.
+
+
+\subsection{Recurrent Steady State}
+\label{sec:eve_rss_derivation}
+
+The EVE RSS velocity is the sum of the step-response velocities of all
+past intrusions,
+$v_{\text{RSS}}^{\text{EVE}}(x,\tau) = \sum_{j=0}^{\infty}
+v_{\text{STEP}}^{\text{EVE}}(x,\,\tau + jT)$. Writing
+$v_{\text{STEP}}^{\text{EVE}}$ (eq.~\ref{M-eq:maxwell_vel}) as
+$\frac{b a}{\pi}\int_0^\infty \frac{\sin(kx)}{1+\tau_R ak}\,e^{-\alpha(k)(\tau+jT)}\,dk$,
+each past intrusion contributes a factor $e^{-\alpha(k)jT}$. The series
+converges for all $k>0$, and the geometric sum
+$\sum_{j=0}^{\infty}e^{-\alpha(k)jT} = (1-e^{-\alpha(k)T})^{-1}$ can be
+performed inside the Fourier integral. The same result follows from
+requiring each Fourier mode to repeat from one cycle to the next, apart
+from the offset added by each intrusion,
+$\hat{u}(k,0^+) = \hat{u}(k,T^-) + ib/k$. Together with the decay
+(eq.~\ref{eq:maxwell_fourier}) within the cycle, this condition has the unique
+solution
+\begin{equation}
+  \hat{u}(k,\tau) = \frac{ib/k}{1-e^{-\alpha(k)T}}\,e^{-\alpha(k)\tau},
+  \qquad \tau\in[0,T).
+  \label{eq:maxwell_css_fourier}
+\end{equation}
+Inverting (\ref{eq:maxwell_css_fourier}) gives the EVE RSS velocity and
+displacement, eqs~(\ref{M-eq:maxwell_css_v}) and
+(\ref{M-eq:maxwell_css_u}). The interior field of the RSS follows from
+eq.~(\ref{eq:interior_kform}) with
+$A(k) = (ba/\pi)\,e^{-\alpha(k)\tau}/[(1+\tau_R ak)(1-e^{-\alpha(k)T})]$:
+\begin{equation}
+\begin{split}
+v_x(x,z,\tau) &= \frac{b a}{\pi}\int_0^{\infty}
+  \frac{\sin(kx)\,(1-kz)\,e^{-kz}}{1+\tau_R ak}\,
+  \frac{e^{-\alpha\tau}}{1-e^{-\alpha T}}\,dk, \\
+v_z(x,z,\tau) &= -\frac{b a}{\pi}\int_0^{\infty}
+  \frac{\cos(kx)\,kz\,e^{-kz}}{1+\tau_R ak}\,
+  \frac{e^{-\alpha\tau}}{1-e^{-\alpha T}}\,dk.
+\end{split}
+\label{eq:maxwell_css_interior}
+\end{equation}
+The geometric sum over past intrusions replaces the time factor of
+eq.~(\ref{eq:maxwell_interior}), as it does at the surface.
+
+Integrating the velocity over one full period, using
+$\int_0^T e^{-\alpha\tau}/(1-e^{-\alpha T})\,d\tau = 1/\alpha$ and the
+algebraic identity $a/[(1+\tau_R ak)\,\alpha(k)] = 1/k$, gives
+\begin{equation}
+  \int_0^T v_{\text{RSS}}^{\text{EVE}}(x,\tau)\,d\tau
+  = \frac{b}{\pi}\int_0^{\infty}
+    \frac{\sin(kx)}{k}\,dk = \frac{b}{2},
+  \label{eq:maxwell_css_conservation}
+\end{equation}
+where the last step is the Dirichlet integral. Half the dike opening is
+therefore recovered every cycle, independent of $\tau_R$.
+
+Finally, each past intrusion contributes the near-axis plateau
+(eq.~\ref{M-eq:maxwell_plateau}) at its own age $\tau + jT$. Summing the
+geometric series
+$\sum_{j\ge0} e^{-(\tau+jT)/\tau_R} = e^{-\tau/\tau_R}/(1-e^{-T/\tau_R})$
+gives the axis value (eq.~\ref{M-eq:maxwell_rss_jump}).
+
+\subsection{STEP and RSS fields}
+\label{sec:eve_fields}
+
+Figure~\ref{fig:maxwell_halfspace_step} shows the EVE STEP response, with the interior flow from eq.~(\ref{eq:maxwell_interior}), in
+the same layout as its EV counterpart (Fig.~\ref{M-fig:viscous_halfspace_step}):
+same velocity unit $b/\tau_R$, colour scale, windows, vertical guide
+$x = at$ and times, except that its first row shows $t =
+10^{-4}\,\tau_R$ rather than $t = 0.001\,\tau_R$. Differences between
+the two figures reflect only the rheology. Unlike the EV
+case, the surface velocity is finite immediately after the intrusion and
+reaches $b/(2\tau_R)$ at the axis, the near-field plateau of
+eq.~(\ref{M-eq:maxwell_plateau}). Peak
+surface velocity is largest in the first row and falls with increasing
+$t$, and the underlying flow lobe shrinks and thins in step, the same
+qualitative decay as the EV STEP field, but on the timescale $\tau_R$.
+
+\begin{figure*}
+  \centering
+  \includegraphics[width=\textwidth]{fig/fig_halfspace_step_maxwell_kform.png}
+  \caption{EVE STEP response to a single dike intrusion of opening $b$.
+    Layout, units, colour scale and parameters as in
+    Fig.~\ref{M-fig:viscous_halfspace_step}, with $\tau_R=\eta/\mu_m$ from
+    the shared-modulus closure (eq.~\ref{M-eq:tau_R_shared}). Left column:
+    $v_{\text{STEP}}^{\text{EVE}}$ (eq.~\ref{M-eq:maxwell_vel}) and
+    $u_{\text{STEP}}^{\text{EVE}}$ (eq.~\ref{M-eq:maxwell_step}). Rows show
+    $t/\tau_R \in \{10^{-4},\,0.25,\,0.5,\,1,\,2,\,3\}$; in the
+    first row the surface velocity at the axis is close to $b/(2\tau_R)$
+    (eq.~\ref{M-eq:maxwell_plateau}). The
+    dashed vertical line marks the EV velocity-peak position $x=at$.}
+  \label{fig:maxwell_halfspace_step}
+\end{figure*}
+
+
+Figure~\ref{fig:maxwell_halfspace_css} shows the EVE RSS flow, computed with eq.~(\ref{eq:maxwell_css_interior}), in the same layout,
+normalisation and phases as the EV RSS
+(Fig.~\ref{M-fig:viscous_halfspace_css}), for the same $T = 5\tau_R$,
+except that its first row shows $\tau = 10^{-4}\,\tau_R$. Far from the axis
+($|x| \gg aT$), each flank moves at $V/2$ throughout the cycle, as in the
+EV RSS. Near the axis, the cycle starts from the finite velocity jump of
+eq.~(\ref{M-eq:maxwell_rss_jump}), whereas the EV RSS vanishes
+continuously there. Immediately after an intrusion, the near-axis velocity
+is about $2.5\,V$, the elastic rebound of the
+most recent intrusion together with the remnants of earlier ones. This
+jump decays at the rate $1/\tau_R$, to about $0.9\,V$ at
+$\tau = 0.2\,T = \tau_R$ and $0.3\,V$ at $\tau = 0.4\,T$. By the end of
+the cycle it has all but vanished, and the profile has smoothed into a
+monotonic ramp from $-V/2$ to $+V/2$ over a distance of order $aT$, as in
+the EV RSS. The interior field follows the same pattern as in the EV
+case. Upwelling beneath the axis and outward flow beneath the plate persist
+at every phase, and the speed over most of the half-space stays between
+roughly $0.1\,V$ and $V/2$ (middle column). A low-velocity region opens
+beneath the axis after each intrusion and grows until the next one (right
+column).
+
+\begin{figure*}
+  \centering
+  \includegraphics[width=\textwidth]{fig/fig_halfspace_css_maxwell_kform.png}
+  \caption{EVE RSS for $T=5\tau_R$. Layout, units, colour scale, phases
+    and parameters as in Fig.~\ref{M-fig:viscous_halfspace_css}, with
+    $\tau_R=\eta/\mu_m$ from the shared-modulus closure
+    (eq.~\ref{M-eq:tau_R_shared}). Left column:
+    $v_{\text{RSS}}^{\text{EVE}}$ (eq.~\ref{M-eq:maxwell_css_v}) and
+    $u_{\text{RSS}}^{\text{EVE}}$ (eq.~\ref{M-eq:maxwell_css_u}). The first
+    row is $\tau = 10^{-4}\,\tau_R$, just after an intrusion: the
+    displacement since the most recent intrusion is close to zero, and the axial
+    velocity $(b/2\tau_R)/(1-e^{-T/\tau_R})\approx2.5\,V$
+    (eq.~\ref{M-eq:maxwell_rss_jump}) lies beyond the plotted range and is
+    clipped at $2\,V$. The dashed vertical line marks the EV velocity-peak
+    position $x=a\tau$ of the most recent intrusion.}
+  \label{fig:maxwell_halfspace_css}
+\end{figure*}
+
+
+\subsection{Shared-modulus closure for $\tau_R$}
+\label{sec:tauR_shared}
+
+A model with one more free parameter always reaches at least as low a
+$\chi^2$, whether or not that parameter is physically warranted. A free
+$\tau_R$ alongside $(a,\,b)$ in the fits of Section~\ref{M-sec:results}
+would therefore absorb noise rather than test whether the EVE model
+improves the fit. We instead derive $\tau_R$ from $a$, so that the EVE RSS carries the same
+number of free parameters as the EV RSS it is compared against.
+
+Doing so requires the shear modulus $\mu_m$ of the half-space, left
+general so far. By definition,
+$\tau_R := \eta/\mu_m$ is a material property of the half-space alone.
+The EV model already contains an analogous timescale, the ratio of the
+half-space viscosity to the shear modulus of the plate,
+\begin{equation}
+\tau_{\text{EV}} := \frac{\eta}{\mu_{\text{plate}}}, \qquad
+\mu_{\text{plate}} := \frac{E}{2(1+\nu)},
+\label{eq:tau_EV}
+\end{equation}
+which is the time the EV velocity peak takes to travel a
+distance $a\tau_{\text{EV}} = H/(1-\nu) \approx 1.3\,H$. The two timescales differ
+only in which shear modulus, $\mu_m$ or $\mu_{\text{plate}}$, is paired with
+$\eta$.
+
+We adopt the simplest closure available without additional data: the
+half-space shares the shear modulus of the elastic plate it underlies,
+\begin{equation}
+\mu_m = \mu_{\text{plate}}.
+\label{eq:mu_shared}
+\end{equation}
+This closure makes the two relaxation times identical:
+\begin{equation}
+\tau_R = \frac{\eta}{\mu_m} = \frac{\eta}{\mu_{\text{plate}}} =
+  \tau_{\text{EV}}.
+\end{equation}
+Combined with $\eta = EH/[2a(1-\nu^2)]$, the inversion of the characteristic
+velocity (eq.~\ref{M-eq:a}), this gives
+\begin{equation*}
+\tau_R = \tau_{\text{EV}} = \frac{H}{a(1-\nu)},
+\end{equation*}
+eq.~(\ref{M-eq:tau_R_shared}) of the main text,
+a relaxation time set entirely by the fitted characteristic velocity $a$
+and the canonical parameters $H$ and $\nu$ (Section~\ref{M-sec:disc_rheology}),
+with no independent estimate of $\mu_m$ or $\eta$.  The shared-modulus
+closure is a simplifying assumption, because the shear modulus of the
+half-space can differ from that of the plate. We adopt it because no
+site-specific constraint on the half-space modulus is available at Asal,
+and because it keeps the EV-versus-EVE comparison of
+Section~\ref{M-sec:results} an equal-parameter test of functional form.
+Section~\ref{M-sec:disc_eve} discusses the effect of a stiffer half-space.
+
+% ====================================================================
+\section{Numerical evaluation of the EVE integrals}
+\label{sec:eve_numerics}
+
+This section describes how we evaluate the EVE integrals of
+Section~\ref{M-sec:eve_model} of the main text, which have no closed form.
+
+We evaluate the EVE step integrals (eqs~\ref{M-eq:maxwell_step} and
+\ref{M-eq:maxwell_vel}) with adaptive Gauss--Kronrod quadrature
+\citep{laurie1997calculation}, with integration breakpoints at the
+successive zeros of $\sin(kx)$, $k = n\pi/x$ ($n = 1,2,\ldots$), which
+partition the oscillatory integrand into well-behaved sub-intervals. We
+set the upper truncation wavenumber adaptively so that the exponential factor
+is negligible at the cutoff.
+
+The EVE RSS integrals (eqs~\ref{M-eq:maxwell_css_v} and \ref{M-eq:maxwell_css_u})
+contain factors that tend to finite, non-zero limits as $k\to\infty$, so
+their integrands decay slowly. For the fits of Section~\ref{M-sec:results},
+we subtract the large-$k$ limit of each integrand and integrate it in
+closed form with the Dirichlet integral, which also gives the axis jump
+(eq.~\ref{M-eq:maxwell_rss_jump}). The remainder decays as $1/k^2$ on the scale
+$k \sim 1/(a\tau_R)$, and we integrate it with the same segmented quadrature
+up to the fixed cutoff $10^4/(a\tau_R)$.
+
+% ====================================================================
+\section{Stochastic recurrence experiments}
+\label{sec:stochastic_setup}
+
+This section gives the set-up of the stochastic recurrence experiments of
+Section~\ref{M-sec:disc_stochastic} of the main text. Each realisation
+sums the EV step
+velocities (eq.~\ref{M-eq:stepv}) of 300 past intrusions and is evaluated at
+phase $\tau/T = 0.5$; each case comprises 500 realisations.  Intervals
+$T_j$ and openings $b_j$ follow Normal distributions with coefficient of
+variation $c_v = 0.30$, truncated at 5 per cent of the mean.  Dike
+positions $x_j$ follow a Normal distribution of standard deviation
+$\sigma_x = 0.1\,aT$; a uniform distribution with the same standard
+deviation gives 10--90 per cent bands within 10 per cent of the Normal
+case.
+
+% ====================================================================
+\bibliographystyle{gji}
+\bibliography{refs}
+
+\label{lastpage}
+\end{document}

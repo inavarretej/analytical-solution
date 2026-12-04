@@ -253,7 +253,8 @@ function plot_model_rows!(fig, taus, labels, make_V, make_U;
     profile_pos(i) = orientation == :vertical ? (i, 1) : (1, i)
     quiver_pos(i)  = orientation == :vertical ? (i, 2) : (2, i)
     zoom_pos(i)    = orientation == :vertical ? (i, 3) : (3, i)
-    cbar_pos       = orientation == :vertical ? (div(n, 2):(div(n, 2) + 1), n_panels + 1) : (1:n_panels, n + 1)
+    cbar_rows      = n == 1 ? (1:1) : (div(n, 2):(div(n, 2) + 1))   # n = 1: single-row previews
+    cbar_pos       = orientation == :vertical ? (cbar_rows, n_panels + 1) : (1:n_panels, n + 1)
     title_pos      = orientation == :vertical ? (1, 1:n_panels) : (1, 1:n)
 
     x_prof_s = x_prof ./ length_scale

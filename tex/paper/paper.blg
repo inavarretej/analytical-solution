@@ -3,44 +3,44 @@ Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
 The top-level auxiliary file: paper.aux
 The style file: gji.bst
 Database file #1: refs.bib
-You've used 52 entries,
+You've used 43 entries,
             2917 wiz_defined-function locations,
-            1263 strings with 15948 characters,
-and the built_in function-call counts, 20525 in all, are:
-= -- 1756
-> -- 1221
-< -- 47
-+ -- 418
-- -- 366
-* -- 1940
-:= -- 3396
-add.period$ -- 104
-call.type$ -- 52
-change.case$ -- 252
-chr.to.int$ -- 58
-cite$ -- 156
-duplicate$ -- 868
-empty$ -- 1457
-format.name$ -- 473
-if$ -- 3976
+            1235 strings with 14967 characters,
+and the built_in function-call counts, 18046 in all, are:
+= -- 1546
+> -- 1099
+< -- 36
++ -- 373
+- -- 330
+* -- 1801
+:= -- 2943
+add.period$ -- 86
+call.type$ -- 43
+change.case$ -- 222
+chr.to.int$ -- 46
+cite$ -- 129
+duplicate$ -- 729
+empty$ -- 1265
+format.name$ -- 422
+if$ -- 3494
 int.to.chr$ -- 1
 int.to.str$ -- 1
-missing$ -- 53
-newline$ -- 212
-num.names$ -- 208
-pop$ -- 313
+missing$ -- 45
+newline$ -- 176
+num.names$ -- 172
+pop$ -- 264
 preamble$ -- 1
-purify$ -- 201
+purify$ -- 179
 quote$ -- 0
-skip$ -- 745
+skip$ -- 626
 stack$ -- 0
-substring$ -- 792
-swap$ -- 190
+substring$ -- 775
+swap$ -- 177
 text.length$ -- 0
 text.prefix$ -- 0
 top$ -- 0
-type$ -- 462
+type$ -- 381
 warning$ -- 0
-while$ -- 201
+while$ -- 174
 width$ -- 0
-write$ -- 605
+write$ -- 510

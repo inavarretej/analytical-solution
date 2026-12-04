@@ -1,0 +1,28 @@
+\begin{thebibliography}{6}
+\expandafter\ifx\csname natexlab\endcsname\relax\def\natexlab#1{#1}\fi
+
+\bibitem[Ablowitz \& Fokas(2003)]{ablowitz2003complex}
+Ablowitz, M.~J. \& Fokas, A.~S., 2003.
+\newblock {\it Complex Variables: Introduction and Applications\/}, Cambridge University Press, Cambridge, UK, 2nd edition.
+
+\bibitem[Barbot \& Fialko(2010)]{barbot2010unified}
+Barbot, S. \& Fialko, Y., 2010.
+\newblock A unified continuum representation of post-seismic relaxation mechanisms and the link with precession, {\it Geophysical Journal International\/}, {\bf 182}, 1124--1140.
+
+\bibitem[Foulger et~al.(1992)]{foulger1992post}
+Foulger, G.~R. et~al., 1992.
+\newblock Post-rifting stress relaxation at the divergent plate boundary in {NE Iceland}, {\it Nature\/}, {\bf 358}, 488--490.
+
+\bibitem[Heki et~al.(1993)]{heki1993plate}
+Heki, K. et~al., 1993.
+\newblock Plate dynamics near divergent boundaries: Geophysical implications of postrifting crustal deformation in {NE Iceland}, {\it Journal of Geophysical Research\/}, {\bf 98}, 14279--14297.
+
+\bibitem[Hetland \& Hager(2005)]{hetland2005postseismic}
+Hetland, E.~A. \& Hager, B.~H., 2005.
+\newblock Postseismic and interseismic displacements near a strike-slip fault: A two-dimensional theory for general linear viscoelastic rheologies, {\it Journal of Geophysical Research\/}, {\bf 110}, B10401.
+
+\bibitem[Laurie(1997)]{laurie1997calculation}
+Laurie, D.~P., 1997.
+\newblock Calculation of {Gauss--Kronrod} quadrature rules, {\it Mathematics of Computation\/}, {\bf 66}, 1133--1145.
+
+\end{thebibliography}

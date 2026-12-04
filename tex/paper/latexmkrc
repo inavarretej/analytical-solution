@@ -1,0 +1,12 @@
+# Cross-references between paper.tex and supplementary.tex (xr-hyper).
+# Whichever document is compiled, latexmk first builds the other one so that
+# its .aux exists. Needed on Overleaf, which compiles only the main document.
+# XR_INNER stops the two documents from calling each other forever.
+add_cus_dep('tex', 'aux', 0, 'makeexternaldocument');
+sub makeexternaldocument {
+    if (!($root_filename eq $_[0]) && !$ENV{XR_INNER}) {
+        local $ENV{XR_INNER} = 1;
+        system("latexmk -cd -pdf \"$_[0]\"");
+    }
+    return 0;
+}
